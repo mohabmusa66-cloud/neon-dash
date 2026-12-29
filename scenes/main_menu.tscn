@@ -3,10 +3,10 @@
 [ext_resource type="Script" path="res://scripts/main_menu.gd" id="1_menu"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_menu"]
-sky_top_color = Color(0.08, 0.28, 0.72, 1)
-sky_horizon_color = Color(0.22, 0.72, 0.92, 1)
-ground_bottom_color = Color(0.08, 0.1, 0.18, 1)
-ground_horizon_color = Color(0.22, 0.72, 0.92, 1)
+sky_top_color = Color(0.12, 0.44, 0.9, 1)
+sky_horizon_color = Color(0.45, 0.85, 0.98, 1)
+ground_bottom_color = Color(0.12, 0.16, 0.26, 1)
+ground_horizon_color = Color(0.45, 0.85, 0.98, 1)
 
 [sub_resource type="Sky" id="Sky_menu"]
 sky_material = SubResource("ProceduralSkyMaterial_menu")
@@ -15,12 +15,12 @@ sky_material = SubResource("ProceduralSkyMaterial_menu")
 background_mode = 2
 sky = SubResource("Sky_menu")
 ambient_light_source = 3
-ambient_light_energy = 0.75
+ambient_light_energy = 0.85
 tonemap_mode = 3
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_podium"]
-top_radius = 1.6
-bottom_radius = 1.9
+top_radius = 1.65
+bottom_radius = 1.95
 height = 0.35
 
 [node name="MainMenu" type="Control"]
@@ -57,7 +57,7 @@ light_energy = 1.5
 shadow_enabled = true
 
 [node name="Camera3D" type="Camera3D" parent="HeroViewportContainer/HeroViewport"]
-transform = Transform3D(0.96, 0, 0.28, -0.06, 0.97, 0.21, -0.27, -0.22, 0.93, 1.35, 2.35, 4.4)
+transform = Transform3D(1, 0, 0, 0, 0.97, 0.24, 0, -0.24, 0.97, 0, 2.45, 5.2)
 fov = 52.0
 
 [node name="Podium" type="MeshInstance3D" parent="HeroViewportContainer/HeroViewport"]
@@ -66,25 +66,26 @@ mesh = SubResource("CylinderMesh_podium")
 
 [node name="HeroStage" type="Node3D" parent="HeroViewportContainer/HeroViewport"]
 
-[node name="DimOverlay" type="ColorRect" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-color = Color(0.03, 0.05, 0.12, 0.36)
-
 [node name="TopBar" type="HBoxContainer" parent="."]
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
-offset_left = 32.0
-offset_top = 36.0
-offset_right = -32.0
-offset_bottom = 96.0
+offset_left = 24.0
+offset_top = 28.0
+offset_right = -24.0
+offset_bottom = 86.0
 grow_horizontal = 2
+theme_override_constants/separation = 12
+
+[node name="HighScoreLabel" type="Label" parent="TopBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 1, 1, 0.98)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 24
+text = "BEST: 0"
+vertical_alignment = 1
 
 [node name="CoinsLabel" type="Label" parent="TopBar"]
 layout_mode = 2
@@ -92,120 +93,129 @@ size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 0.88, 0.15, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
 theme_override_constants/outline_size = 6
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 26
 text = "COINS: 0"
 horizontal_alignment = 2
+vertical_alignment = 1
 
-[node name="CenterBox" type="CenterContainer" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = 180.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="VBox" type="VBoxContainer" parent="CenterBox"]
-custom_minimum_size = Vector2(540, 0)
+[node name="SettingsButton" type="Button" parent="TopBar"]
+custom_minimum_size = Vector2(64, 54)
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_font_sizes/font_size = 24
+text = "⚙"
 
-[node name="TitleLabel" type="Label" parent="CenterBox/VBox"]
+[node name="HeaderBox" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -280.0
+offset_top = 96.0
+offset_right = 280.0
+offset_bottom = 200.0
+grow_horizontal = 2
+mouse_filter = 2
+
+[node name="TitleLabel" type="Label" parent="HeaderBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 0.98, 0.86, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.92)
 theme_override_constants/outline_size = 10
-theme_override_font_sizes/font_size = 68
+theme_override_font_sizes/font_size = 66
 text = "NEON DASH"
 horizontal_alignment = 1
 
-[node name="SubtitleLabel" type="Label" parent="CenterBox/VBox"]
+[node name="SubtitleLabel" type="Label" parent="HeaderBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.85, 0.94, 1, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_colors/font_color = Color(1, 0.95, 0.5, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.85)
 theme_override_constants/outline_size = 5
-theme_override_font_sizes/font_size = 19
-text = "5 HEROES • 50 UNIQUE LEVELS • 5 WORLDS"
+theme_override_font_sizes/font_size = 20
+text = "7 ANIMAL HEROES • 50 LEVELS • 5 WORLDS"
 horizontal_alignment = 1
 
-[node name="HighScoreLabel" type="Label" parent="CenterBox/VBox"]
+[node name="BottomDock" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 28.0
+offset_top = -370.0
+offset_right = -28.0
+offset_bottom = -60.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="VBox" type="VBoxContainer" parent="BottomDock"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 0.96)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
-theme_override_constants/outline_size = 5
-theme_override_font_sizes/font_size = 24
-text = "BEST SCORE: 0"
+theme_override_constants/separation = 12
+
+[node name="CharMoveLabel" type="Label" parent="BottomDock/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.3, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 21
+text = "Foxy (Skater Fox) • 360 Front-Flip Jump"
 horizontal_alignment = 1
 
-[node name="CharButton" type="Button" parent="CenterBox/VBox"]
-custom_minimum_size = Vector2(0, 62)
+[node name="PlayButton" type="Button" parent="BottomDock/VBox"]
+custom_minimum_size = Vector2(0, 86)
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "HERO: Leo (Skater) [CHANGE]"
-
-[node name="CharMoveLabel" type="Label" parent="CenterBox/VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.88, 0.35, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
-theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 18
-text = "Special Move: 360 Front-Flip Jump"
-horizontal_alignment = 1
-
-[node name="PlayButton" type="Button" parent="CenterBox/VBox"]
-custom_minimum_size = Vector2(0, 84)
-layout_mode = 2
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 30
 text = "PLAY LVL 1 (Sunny City)"
 
-[node name="LevelsButton" type="Button" parent="CenterBox/VBox"]
-custom_minimum_size = Vector2(0, 58)
+[node name="Row1" type="HBoxContainer" parent="BottomDock/VBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
-text = "LEVELS (1 - 50)"
+theme_override_constants/separation = 10
 
-[node name="RowActions" type="HBoxContainer" parent="CenterBox/VBox"]
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="UpgradesButton" type="Button" parent="CenterBox/VBox/RowActions"]
-custom_minimum_size = Vector2(0, 56)
+[node name="CharButton" type="Button" parent="BottomDock/VBox/Row1"]
+custom_minimum_size = Vector2(0, 62)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 21
+theme_override_font_sizes/font_size = 20
+text = "HEROES (7)"
+
+[node name="LevelsButton" type="Button" parent="BottomDock/VBox/Row1"]
+custom_minimum_size = Vector2(0, 62)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 20
+text = "LEVELS (50)"
+
+[node name="UpgradesButton" type="Button" parent="BottomDock/VBox/Row1"]
+custom_minimum_size = Vector2(0, 62)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 20
 text = "UPGRADES"
 
-[node name="DailyButton" type="Button" parent="CenterBox/VBox/RowActions"]
-custom_minimum_size = Vector2(0, 56)
+[node name="Row2" type="HBoxContainer" parent="BottomDock/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="DailyButton" type="Button" parent="BottomDock/VBox/Row2"]
+custom_minimum_size = Vector2(0, 58)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 21
+theme_override_font_sizes/font_size = 20
 text = "DAILY GIFT!"
 
-[node name="RowActions2" type="HBoxContainer" parent="CenterBox/VBox"]
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="MissionsButton" type="Button" parent="CenterBox/VBox/RowActions2"]
-custom_minimum_size = Vector2(0, 56)
+[node name="MissionsButton" type="Button" parent="BottomDock/VBox/Row2"]
+custom_minimum_size = Vector2(0, 58)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 21
+theme_override_font_sizes/font_size = 20
 text = "MISSIONS"
 
-[node name="FreeCoinsButton" type="Button" parent="CenterBox/VBox/RowActions2"]
-custom_minimum_size = Vector2(0, 56)
+[node name="FreeCoinsButton" type="Button" parent="BottomDock/VBox/Row2"]
+custom_minimum_size = Vector2(0, 58)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 0.88, 0.25, 1)
-theme_override_font_sizes/font_size = 20
-text = "+50 COINS (AD)"
-
-[node name="SettingsButton" type="Button" parent="CenterBox/VBox"]
-custom_minimum_size = Vector2(0, 54)
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "SETTINGS"
+theme_override_font_sizes/font_size = 19
+text = "+50 AD"
 
 [node name="CopyrightLabel" type="Label" parent="."]
 layout_mode = 1
@@ -213,13 +223,13 @@ anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -50.0
-offset_bottom = -16.0
+offset_top = -46.0
+offset_bottom = -14.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_override_colors/font_color = Color(0.88, 0.92, 1, 0.85)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.85)
-theme_override_constants/outline_size = 4
+theme_override_colors/font_color = Color(0.92, 0.96, 1, 0.9)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
+theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 20
 text = "© 2026 create by mohab musa"
 horizontal_alignment = 1
@@ -233,29 +243,33 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -300.0
-offset_top = -360.0
+offset_top = -410.0
 offset_right = 300.0
-offset_bottom = 360.0
+offset_bottom = 410.0
 grow_horizontal = 2
 grow_vertical = 2
 
 [node name="VBox" type="VBoxContainer" parent="CharPanel"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 14
 
 [node name="Title" type="Label" parent="CharPanel/VBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 34
-text = "CHOOSE YOUR HERO (5)"
+theme_override_font_sizes/font_size = 32
+text = "CHOOSE ANIMAL HERO (7)"
 horizontal_alignment = 1
 
-[node name="CharList" type="VBoxContainer" parent="CharPanel/VBox"]
+[node name="Scroll" type="ScrollContainer" parent="CharPanel/VBox"]
 layout_mode = 2
 size_flags_vertical = 3
+
+[node name="CharList" type="VBoxContainer" parent="CharPanel/VBox/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_constants/separation = 12
 
 [node name="CloseCharButton" type="Button" parent="CharPanel/VBox"]
-custom_minimum_size = Vector2(0, 60)
+custom_minimum_size = Vector2(0, 58)
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
 text = "CLOSE"
@@ -612,14 +626,14 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "CLOSE"
 
-[connection signal="pressed" from="CenterBox/VBox/CharButton" to="." method="_on_char_button_pressed"]
-[connection signal="pressed" from="CenterBox/VBox/PlayButton" to="." method="_on_play_button_pressed"]
-[connection signal="pressed" from="CenterBox/VBox/LevelsButton" to="." method="_on_levels_button_pressed"]
-[connection signal="pressed" from="CenterBox/VBox/RowActions/UpgradesButton" to="." method="_on_upgrades_button_pressed"]
-[connection signal="pressed" from="CenterBox/VBox/RowActions/DailyButton" to="." method="_on_daily_button_pressed"]
-[connection signal="pressed" from="CenterBox/VBox/RowActions2/MissionsButton" to="." method="_on_missions_button_pressed"]
-[connection signal="pressed" from="CenterBox/VBox/RowActions2/FreeCoinsButton" to="." method="_on_free_coins_button_pressed"]
-[connection signal="pressed" from="CenterBox/VBox/SettingsButton" to="." method="_on_settings_button_pressed"]
+[connection signal="pressed" from="TopBar/SettingsButton" to="." method="_on_settings_button_pressed"]
+[connection signal="pressed" from="BottomDock/VBox/PlayButton" to="." method="_on_play_button_pressed"]
+[connection signal="pressed" from="BottomDock/VBox/Row1/CharButton" to="." method="_on_char_button_pressed"]
+[connection signal="pressed" from="BottomDock/VBox/Row1/LevelsButton" to="." method="_on_levels_button_pressed"]
+[connection signal="pressed" from="BottomDock/VBox/Row1/UpgradesButton" to="." method="_on_upgrades_button_pressed"]
+[connection signal="pressed" from="BottomDock/VBox/Row2/DailyButton" to="." method="_on_daily_button_pressed"]
+[connection signal="pressed" from="BottomDock/VBox/Row2/MissionsButton" to="." method="_on_missions_button_pressed"]
+[connection signal="pressed" from="BottomDock/VBox/Row2/FreeCoinsButton" to="." method="_on_free_coins_button_pressed"]
 [connection signal="pressed" from="CharPanel/VBox/CloseCharButton" to="." method="_on_close_char_button_pressed"]
 [connection signal="pressed" from="UpgradesPanel/VBox/CloseUpgradesButton" to="." method="_on_close_upgrades_button_pressed"]
 [connection signal="pressed" from="MissionsPanel/VBox/CloseMissionsButton" to="." method="_on_close_missions_button_pressed"]

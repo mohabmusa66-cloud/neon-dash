@@ -1,17 +1,17 @@
 extends Control
 
 @onready var hero_stage: Node3D = $HeroViewportContainer/HeroViewport/HeroStage
-@onready var high_score_label: Label = $CenterBox/VBox/HighScoreLabel
+@onready var high_score_label: Label = $TopBar/HighScoreLabel
 @onready var coins_label: Label = $TopBar/CoinsLabel
-@onready var play_button: Button = $CenterBox/VBox/PlayButton
-@onready var char_button: Button = $CenterBox/VBox/CharButton
-@onready var char_move_label: Label = $CenterBox/VBox/CharMoveLabel
-@onready var daily_button: Button = $CenterBox/VBox/RowActions/DailyButton
-@onready var missions_button: Button = $CenterBox/VBox/RowActions2/MissionsButton
+@onready var play_button: Button = $BottomDock/VBox/PlayButton
+@onready var char_button: Button = $BottomDock/VBox/Row1/CharButton
+@onready var char_move_label: Label = $BottomDock/VBox/CharMoveLabel
+@onready var daily_button: Button = $BottomDock/VBox/Row2/DailyButton
+@onready var missions_button: Button = $BottomDock/VBox/Row2/MissionsButton
 
 # Panels
 @onready var char_panel: PanelContainer = $CharPanel
-@onready var char_list: VBoxContainer = $CharPanel/VBox/CharList
+@onready var char_list: VBoxContainer = $CharPanel/VBox/Scroll/CharList
 @onready var upgrades_panel: PanelContainer = $UpgradesPanel
 @onready var upgrades_list: VBoxContainer = $UpgradesPanel/VBox/UpgradesList
 @onready var daily_panel: PanelContainer = $DailyPanel
@@ -68,14 +68,14 @@ func _ready() -> void:
 func _apply_pro_ui_styles() -> void:
 	for p in [char_panel, upgrades_panel, daily_panel, missions_panel, levels_panel, settings_panel, dev_password_panel, dev_panel]:
 		UIStyler.style_panel(p)
-	UIStyler.style_button(play_button, Color(0.0, 0.65, 0.55), 20)
-	UIStyler.style_button(char_button, Color(0.18, 0.28, 0.58), 16)
-	UIStyler.style_button($CenterBox/VBox/LevelsButton, Color(0.22, 0.3, 0.55), 16)
-	UIStyler.style_button($CenterBox/VBox/RowActions/UpgradesButton, Color(0.2, 0.35, 0.62), 16)
-	UIStyler.style_button(daily_button, Color(0.18, 0.52, 0.32), 16)
-	UIStyler.style_button(missions_button, Color(0.38, 0.24, 0.62), 16)
-	UIStyler.style_button($CenterBox/VBox/RowActions2/FreeCoinsButton, Color(0.68, 0.48, 0.08), 16)
-	UIStyler.style_button($CenterBox/VBox/SettingsButton, Color(0.18, 0.22, 0.35), 16)
+	UIStyler.style_button(play_button, Color(0.0, 0.68, 0.55), 22)
+	UIStyler.style_button(char_button, Color(0.22, 0.34, 0.72), 16)
+	UIStyler.style_button($BottomDock/VBox/Row1/LevelsButton, Color(0.24, 0.32, 0.6), 16)
+	UIStyler.style_button($BottomDock/VBox/Row1/UpgradesButton, Color(0.18, 0.42, 0.72), 16)
+	UIStyler.style_button(daily_button, Color(0.16, 0.56, 0.34), 16)
+	UIStyler.style_button(missions_button, Color(0.45, 0.24, 0.68), 16)
+	UIStyler.style_button($BottomDock/VBox/Row2/FreeCoinsButton, Color(0.75, 0.5, 0.08), 16)
+	UIStyler.style_button($TopBar/SettingsButton, Color(0.18, 0.24, 0.4), 14)
 
 func _spawn_3d_hero_preview() -> void:
 	if _preview_hero and is_instance_valid(_preview_hero):
@@ -100,8 +100,8 @@ func _refresh_stats() -> void:
 	var biome: Dictionary = lvl_cfg["biome"]
 	play_button.text = "PLAY LVL " + str(GameManager.current_level) + " (" + str(biome["name"]) + ")"
 	var ch := GameManager.get_selected_character()
-	char_button.text = "HERO: " + str(ch["name"]) + "  [CHANGE]"
-	char_move_label.text = "Special Move: " + str(ch["move"])
+	char_button.text = "HEROES (7)"
+	char_move_label.text = str(ch["name"]) + "  •  " + str(ch["move"])
 	if GameManager.can_claim_daily():
 		daily_button.text = "DAILY GIFT!"
 	else:

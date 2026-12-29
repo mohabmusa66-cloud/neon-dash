@@ -11,7 +11,7 @@ const MAX_LEVELS := 50
 var coins: int = 0
 var high_score: int = 0
 var total_runs: int = 0
-var selected_character: String = "leo"
+var selected_character: String = "fox"
 var current_level: int = 1
 var max_unlocked_level: int = 1
 var sound_enabled: bool = true
@@ -42,37 +42,56 @@ var admob_interstitial_id: String = "ca-app-pub-3940256099942544/1033173712"
 var admob_rewarded_id: String = "ca-app-pub-3940256099942544/5224354917"
 var use_real_ads: bool = false
 
-# 5 Fun Cartoon Characters (all selectable from the start, each with unique moves!)
+# 7 Fun Anthropomorphic Animal Heroes (Humanoid Body + Distinct Outfit & Animal Head/Tail)
 const CHARACTERS := {
-	"leo": {
-		"name": "Leo (Skater)",
+	"fox": {
+		"name": "Foxy (Skater Fox)",
 		"move": "360 Front-Flip Jump",
-		"color": Color(0.0, 0.92, 0.85),
-		"accent": Color(1.0, 0.32, 0.22)
+		"fur": Color(0.98, 0.48, 0.14),
+		"color": Color(0.0, 0.88, 0.82),
+		"accent": Color(1.0, 0.25, 0.28)
 	},
-	"nora": {
-		"name": "Nora (Ninja)",
-		"move": "Cyclone Lane Spin & Ninja Run",
-		"color": Color(1.0, 0.25, 0.65),
-		"accent": Color(0.2, 0.15, 0.35)
+	"cat": {
+		"name": "Luna (Ninja Cat)",
+		"move": "Cyclone Spin & Ninja Run",
+		"fur": Color(0.96, 0.82, 0.9),
+		"color": Color(0.18, 0.15, 0.3),
+		"accent": Color(1.0, 0.28, 0.65)
 	},
-	"robo": {
-		"name": "Robo-B (Bot)",
-		"move": "Jet-Hover Thruster Glide",
-		"color": Color(1.0, 0.8, 0.15),
-		"accent": Color(0.2, 0.65, 1.0)
+	"panda": {
+		"name": "Po (Varsity Panda)",
+		"move": "Power-Bounce Jump",
+		"fur": Color(0.96, 0.96, 0.98),
+		"color": Color(1.0, 0.78, 0.12),
+		"accent": Color(0.12, 0.12, 0.16)
 	},
-	"draco": {
-		"name": "Draco (Dino)",
-		"move": "Wing-Flap Glide & Tail Wag",
-		"color": Color(0.22, 0.88, 0.42),
-		"accent": Color(1.0, 0.55, 0.12)
+	"wolf": {
+		"name": "Fang (Hero Wolf)",
+		"move": "Hero Cape Fly & Corkscrew",
+		"fur": Color(0.55, 0.66, 0.82),
+		"color": Color(0.45, 0.2, 0.92),
+		"accent": Color(1.0, 0.84, 0.15)
 	},
-	"shadow": {
-		"name": "Shadow (Hero)",
-		"move": "Hero Cape Fly & Corkscrew Slide",
-		"color": Color(0.58, 0.25, 1.0),
-		"accent": Color(1.0, 0.85, 0.15)
+	"bunny": {
+		"name": "Hoppy (Sport Bunny)",
+		"move": "Ear-Flap High Glide",
+		"fur": Color(0.76, 0.9, 1.0),
+		"color": Color(1.0, 0.46, 0.12),
+		"accent": Color(1.0, 0.55, 0.72)
+	},
+	"lion": {
+		"name": "Simba (King Lion)",
+		"move": "Royal Leap & Mane Dash",
+		"fur": Color(0.95, 0.68, 0.22),
+		"color": Color(0.16, 0.68, 0.36),
+		"accent": Color(0.68, 0.28, 0.08)
+	},
+	"frog": {
+		"name": "Ribbit (Hip-Hop Frog)",
+		"move": "Super Frog-Hop Stretch",
+		"fur": Color(0.35, 0.9, 0.28),
+		"color": Color(0.92, 0.22, 0.26),
+		"accent": Color(1.0, 0.86, 0.18)
 	}
 }
 
@@ -181,7 +200,7 @@ func select_character(char_id: String) -> void:
 func get_selected_character() -> Dictionary:
 	if CHARACTERS.has(selected_character):
 		return CHARACTERS[selected_character]
-	return CHARACTERS["leo"]
+	return CHARACTERS["fox"]
 
 func get_selected_skin_color() -> Color:
 	return get_selected_character()["color"]
@@ -326,9 +345,9 @@ func load_data() -> void:
 	coins = config.get_value("player", "coins", 0)
 	high_score = config.get_value("player", "high_score", 0)
 	total_runs = config.get_value("player", "total_runs", 0)
-	selected_character = config.get_value("player", "selected_character", "leo")
+	selected_character = config.get_value("player", "selected_character", "fox")
 	if not CHARACTERS.has(selected_character):
-		selected_character = "leo"
+		selected_character = "fox"
 	current_level = clampi(config.get_value("player", "current_level", 1), 1, MAX_LEVELS)
 	max_unlocked_level = clampi(config.get_value("player", "max_unlocked_level", 1), 1, MAX_LEVELS)
 	magnet_level = clampi(config.get_value("player", "magnet_level", 1), 1, MAX_UPGRADE_LEVEL)
