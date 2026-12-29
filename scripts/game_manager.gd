@@ -16,6 +16,16 @@ var current_level: int = 1
 var max_unlocked_level: int = 1
 var sound_enabled: bool = true
 
+# Power-up Upgrades (Lv 1..5)
+var magnet_level: int = 1
+var multiplier_level: int = 1
+var shield_level: int = 1
+const MAX_UPGRADE_LEVEL := 5
+
+# Daily Reward tracking
+var last_daily_day: int = -1
+var daily_streak: int = 0
+
 # Developer & Ad Configuration (persisted locally)
 var dev_password: String = "mohab2026"
 var ad_link: String = ""
@@ -193,6 +203,60 @@ func update_high_score(score: int) -> bool:
 	save_data()
 	return is_new_record
 
+func get_magnet_duration() -> float:
+	return 7.0 + float(magnet_level - 1) * 2.5
+
+func get_multiplier_duration() -> float:
+	return 9.0 + float(multiplier_level - 1) * 3.0
+
+func get_shield_invincibility() -> float:
+	return 1.5 + float(shield_level - 1) * 0.5
+
+func get_upgrade_level(key: String) -> int:
+	match key:
+		"magnet": return magnet_level
+		"multiplier": return multiplier_level
+		"shield": return shield_level
+	return 1
+
+func get_upgrade_cost(key: String) -> int:
+	return get_upgrade_level(key) * 75
+
+func upgrade_powerup(key: String) -> bool:
+	var lvl := get_upgrade_level(key)
+	if lvl >= MAX_UPGRADE_LEVEL:
+		return false
+	var cost := get_upgrade_cost(key)
+	if not spend_coins(cost):
+		return false
+	match key:
+		"magnet": magnet_level += 1
+		"multiplier": multiplier_level += 1
+		"shield": shield_level += 1
+	save_data()
+	return true
+
+func can_claim_daily() -> bool:
+	var today := int(Time.get_unix_time_from_system() / 86400.0)
+	return today > last_daily_day
+
+func get_daily_reward_amount() -> int:
+	return mini(50 + daily_streak * 25, 250)
+
+func claim_daily(mult: int = 1) -> int:
+	var today := int(Time.get_unix_time_from_system() / 86400.0)
+	if today <= last_daily_day:
+		return 0
+	if last_daily_day > 0 and (today - last_daily_day) == 1:
+		daily_streak = mini(daily_streak + 1, 8)
+	else:
+		daily_streak = 0
+	last_daily_day = today
+	var amt := get_daily_reward_amount() * mult
+	add_coins(amt)
+	save_data()
+	return amt
+
 func save_data() -> void:
 	var config := ConfigFile.new()
 	config.set_value("player", "coins", coins)
@@ -201,6 +265,11 @@ func save_data() -> void:
 	config.set_value("player", "selected_character", selected_character)
 	config.set_value("player", "current_level", current_level)
 	config.set_value("player", "max_unlocked_level", max_unlocked_level)
+	config.set_value("player", "magnet_level", magnet_level)
+	config.set_value("player", "multiplier_level", multiplier_level)
+	config.set_value("player", "shield_level", shield_level)
+	config.set_value("player", "last_daily_day", last_daily_day)
+	config.set_value("player", "daily_streak", daily_streak)
 	config.set_value("settings", "sound_enabled", sound_enabled)
 	config.set_value("developer", "dev_password", dev_password)
 	config.set_value("developer", "ad_link", ad_link)
@@ -222,6 +291,11 @@ func load_data() -> void:
 		selected_character = "leo"
 	current_level = clampi(config.get_value("player", "current_level", 1), 1, MAX_LEVELS)
 	max_unlocked_level = clampi(config.get_value("player", "max_unlocked_level", 1), 1, MAX_LEVELS)
+	magnet_level = clampi(config.get_value("player", "magnet_level", 1), 1, MAX_UPGRADE_LEVEL)
+	multiplier_level = clampi(config.get_value("player", "multiplier_level", 1), 1, MAX_UPGRADE_LEVEL)
+	shield_level = clampi(config.get_value("player", "shield_level", 1), 1, MAX_UPGRADE_LEVEL)
+	last_daily_day = config.get_value("player", "last_daily_day", -1)
+	daily_streak = config.get_value("player", "daily_streak", 0)
 	sound_enabled = config.get_value("settings", "sound_enabled", true)
 	dev_password = config.get_value("developer", "dev_password", "mohab2026")
 	ad_link = config.get_value("developer", "ad_link", "")

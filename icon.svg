@@ -1,4 +1,72 @@
-<svg height="128" width="128" xmlns="http://www.w3.org/2000/svg">
-  <rect width="128" height="128" rx="24" fill="#0d0d1a"/>
-  <polygon points="64,20 104,100 64,82 24,100" fill="#00f5d4" stroke="#ffffff" stroke-width="4"/>
+<svg height="512" width="512" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f2b6b"/>
+      <stop offset="55%" stop-color="#1479c9"/>
+      <stop offset="100%" stop-color="#00e5cc"/>
+    </linearGradient>
+    <linearGradient id="capGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff5238"/>
+      <stop offset="100%" stop-color="#d61c38"/>
+    </linearGradient>
+    <linearGradient id="skinGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffd9b8"/>
+      <stop offset="100%" stop-color="#f7b68a"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Vibrant Cartoon Rounded Square Background -->
+  <rect width="512" height="512" rx="108" fill="url(#bgGrad)"/>
+
+  <!-- Speed / Wind Lines behind character -->
+  <rect x="28" y="110" width="130" height="14" rx="7" fill="#ffffff" opacity="0.28"/>
+  <rect x="44" y="155" width="95" height="10" rx="5" fill="#ffffff" opacity="0.22"/>
+  <rect x="355" y="120" width="125" height="14" rx="7" fill="#ffffff" opacity="0.28"/>
+  <rect x="380" y="360" width="105" height="12" rx="6" fill="#00f5d4" opacity="0.35"/>
+
+  <!-- Glowing Aura Ring -->
+  <circle cx="256" cy="272" r="185" fill="#ffffff" opacity="0.14"/>
+
+  <!-- Hoodie Collar / Shoulders -->
+  <path d="M 105 490 Q 130 375 256 375 Q 382 375 407 490 Z" fill="#00e5cc" stroke="#0b1021" stroke-width="14"/>
+  <!-- Red Scarf Collar -->
+  <path d="M 150 398 Q 256 445 362 398 Q 345 448 256 458 Q 167 448 150 398 Z" fill="#ff4733" stroke="#0b1021" stroke-width="12"/>
+
+  <!-- Headphones Band & Ear Cups -->
+  <path d="M 110 250 C 110 110, 402 110, 402 250" fill="none" stroke="#1b2238" stroke-width="26" stroke-linecap="round"/>
+  <rect x="78" y="218" width="46" height="92" rx="22" fill="#232b45" stroke="#0b1021" stroke-width="12"/>
+  <rect x="86" y="236" width="18" height="56" rx="9" fill="#00f5d4"/>
+  <rect x="388" y="218" width="46" height="92" rx="22" fill="#232b45" stroke="#0b1021" stroke-width="12"/>
+  <rect x="408" y="236" width="18" height="56" rx="9" fill="#00f5d4"/>
+
+  <!-- Cartoon Face -->
+  <ellipse cx="256" cy="268" rx="136" ry="132" fill="url(#skinGrad)" stroke="#0b1021" stroke-width="14"/>
+
+  <!-- Backwards Red Cap -->
+  <path d="M 118 228 C 118 112, 394 112, 394 228 Q 256 188 118 228 Z" fill="url(#capGrad)" stroke="#0b1021" stroke-width="14"/>
+  <!-- Cap Brim / Visor -->
+  <path d="M 162 182 Q 256 144 350 182 Q 256 168 162 182 Z" fill="#ff8c42" stroke="#0b1021" stroke-width="10"/>
+
+  <!-- Cheek Blush -->
+  <ellipse cx="164" cy="302" rx="24" ry="13" fill="#ff6b7a" opacity="0.55"/>
+  <ellipse cx="348" cy="302" rx="24" ry="13" fill="#ff6b7a" opacity="0.55"/>
+
+  <!-- Big Expressive Cartoon Eyes -->
+  <ellipse cx="204" cy="266" rx="30" ry="38" fill="#ffffff" stroke="#0b1021" stroke-width="10"/>
+  <ellipse cx="308" cy="266" rx="30" ry="38" fill="#ffffff" stroke="#0b1021" stroke-width="10"/>
+  <!-- Pupils -->
+  <circle cx="210" cy="268" r="18" fill="#12182b"/>
+  <circle cx="302" cy="268" r="18" fill="#12182b"/>
+  <!-- Eye Shine Highlights -->
+  <circle cx="218" cy="256" r="7" fill="#ffffff"/>
+  <circle cx="310" cy="256" r="7" fill="#ffffff"/>
+  <circle cx="202" cy="278" r="3.5" fill="#ffffff"/>
+  <circle cx="294" cy="278" r="3.5" fill="#ffffff"/>
+
+  <!-- Confident Eyebrows -->
+  <path d="M 172 222 Q 204 206 232 222" fill="none" stroke="#0b1021" stroke-width="11" stroke-linecap="round"/>
+  <path d="M 280 222 Q 308 206 340 222" fill="none" stroke="#0b1021" stroke-width="11" stroke-linecap="round"/>
+
+  <!-- Big Cheerful Cartoon Grin -->
+  <path d="M 206 322 Q 256 370 306 322 Z" fill="#ffffff" stroke="#0b1021" stroke-width="10" stroke-linejoin="round"/>
 </svg>

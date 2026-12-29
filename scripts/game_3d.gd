@@ -16,6 +16,9 @@ const SPEED_ACCEL := 0.42
 @onready var score_label: Label = $UI/HUD/ScoreLabel
 @onready var coins_label: Label = $UI/HUD/CoinsLabel
 @onready var status_label: Label = $UI/HUD/StatusLabel
+@onready var hint_label: Label = $UI/HUD/HintLabel
+@onready var bonus_label: Label = $UI/HUD/BonusLabel
+@onready var countdown_label: Label = $UI/HUD/CountdownLabel
 @onready var pause_panel: Control = $UI/PausePanel
 @onready var game_over_panel: Control = $UI/GameOverPanel
 @onready var final_score_label: Label = $UI/GameOverPanel/VBox/FinalScoreLabel
@@ -45,15 +48,21 @@ var doubled_coins: bool = false
 var _spawn_timer: float = 0.4
 var _shake_amount: float = 0.0
 var _wave_index: int = 0
+var _hint_timer: float = 4.5
+var _bonus_timer: float = 0.0
 var _level_rng := RandomNumberGenerator.new()
 var _track_item_script := preload("res://scripts/track_item_3d.gd")
 var _dust_puffs: Array[Dictionary] = []
 
 func _ready() -> void:
 	AdManager.hide_banner()
+	SoundManager.start_music()
 	game_over_panel.visible = false
 	pause_panel.visible = false
 	level_complete_panel.visible = false
+	countdown_label.visible = false
+	bonus_label.visible = false
+	hint_label.visible = (GameManager.current_level == 1)
 
 	level_cfg = GameManager.get_level_config(GameManager.current_level)
 	base_speed = level_cfg["base_speed"]
@@ -239,6 +248,15 @@ func _process(delta: float) -> void:
 			n.position += d["vel"] * delta
 			n.scale *= (1.0 + delta * 2.5)
 
+	if _hint_timer > 0.0 and hint_label.visible:
+		_hint_timer -= delta
+		if _hint_timer <= 0.0:
+			hint_label.visible = false
+	if _bonus_timer > 0.0:
+		_bonus_timer -= delta
+		if _bonus_timer <= 0.0:
+			bonus_label.visible = false
+
 	if not is_running:
 		_update_camera(delta)
 		return
@@ -309,6 +327,12 @@ func _process(delta: float) -> void:
 				var on_ramp: bool = item.has_ramp and item.get_ramp_y_at(0.0) > 0.05
 				if not on_ramp and p_top > o_bottom + 0.15 and p_bottom < o_top - 0.25:
 					_handle_obstacle_hit(item)
+		elif not item.is_pickup() and not item.has_meta("near_checked") and item.position.z > 0.6:
+			item.set_meta("near_checked", true)
+			if absf(px - item.position.x) < 3.6:
+				score += 15.0
+				SoundManager.play("near_miss")
+				_show_bonus("+15 NEAR MISS!")
 
 		if item.position.z > 18.0:
 			item.queue_free()
@@ -396,6 +420,11 @@ func _create_item(kind: int, lane: int, pos: Vector3) -> void:
 	track_items.add_child(item)
 	item.call("setup", kind, lane, pos)
 
+func _show_bonus(txt: String) -> void:
+	bonus_label.text = txt
+	bonus_label.visible = true
+	_bonus_timer = 1.1
+
 func _collect_pickup(item: Node3D) -> void:
 	item.collected = true
 	match item.kind:
@@ -405,14 +434,17 @@ func _collect_pickup(item: Node3D) -> void:
 			GameManager.add_coins(amt)
 			SoundManager.play("coin")
 		_track_item_script.Kind.MAGNET:
-			player.magnet_timer = 8.0
+			player.magnet_timer = GameManager.get_magnet_duration()
 			SoundManager.play("shield")
+			_show_bonus("MAGNET!")
 		_track_item_script.Kind.SHIELD:
 			player.has_shield = true
 			SoundManager.play("shield")
+			_show_bonus("SHIELD ON!")
 		_track_item_script.Kind.MULTIPLIER:
-			player.multiplier_timer = 10.0
+			player.multiplier_timer = GameManager.get_multiplier_duration()
 			SoundManager.play("shield")
+			_show_bonus("2X SCORE!")
 	item.queue_free()
 	_update_hud()
 
@@ -421,7 +453,7 @@ func _handle_obstacle_hit(item: Node3D) -> void:
 		return
 	if player.has_shield:
 		player.has_shield = false
-		player.activate_invincibility(1.5)
+		player.activate_invincibility(GameManager.get_shield_invincibility())
 		_shake_amount = 0.35
 		SoundManager.play("hit")
 		item.queue_free()
@@ -432,7 +464,8 @@ func _trigger_level_complete() -> void:
 	if not is_running:
 		return
 	is_running = false
-	SoundManager.play("shield")
+	SoundManager.stop_music()
+	SoundManager.play("win")
 	GameManager.update_high_score(int(score))
 	var lvl: int = level_cfg["level"]
 	level_reward = GameManager.complete_level(lvl)
@@ -449,6 +482,7 @@ func _trigger_game_over() -> void:
 		return
 	is_running = false
 	_shake_amount = 0.6
+	SoundManager.stop_music()
 	SoundManager.play("hit")
 
 	var int_score := int(score)
@@ -496,8 +530,15 @@ func _on_revive_button_pressed() -> void:
 		game_over_panel.visible = false
 		AdManager.hide_banner()
 		for child in track_items.get_children():
-			if child.position.z > -28.0:
+			if child.position.z > -32.0:
 				child.queue_free()
+		countdown_label.visible = true
+		for n in ["3", "2", "1"]:
+			countdown_label.text = n
+			SoundManager.play("click")
+			await get_tree().create_timer(0.55).timeout
+		countdown_label.visible = false
+		SoundManager.start_music()
 		player.activate_invincibility(2.5)
 		is_running = true
 		revive_button.disabled = false

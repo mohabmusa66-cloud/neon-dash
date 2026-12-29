@@ -5,10 +5,21 @@ extends Control
 @onready var play_button: Button = $CenterBox/VBox/PlayButton
 @onready var char_button: Button = $CenterBox/VBox/CharButton
 @onready var char_move_label: Label = $CenterBox/VBox/CharMoveLabel
+@onready var daily_button: Button = $CenterBox/VBox/RowActions/DailyButton
 
 # Character Picker Panel
 @onready var char_panel: PanelContainer = $CharPanel
 @onready var char_list: VBoxContainer = $CharPanel/VBox/CharList
+
+# Upgrades Shop Panel
+@onready var upgrades_panel: PanelContainer = $UpgradesPanel
+@onready var upgrades_list: VBoxContainer = $UpgradesPanel/VBox/UpgradesList
+
+# Daily Reward Panel
+@onready var daily_panel: PanelContainer = $DailyPanel
+@onready var daily_amount_label: Label = $DailyPanel/VBox/AmountLabel
+@onready var daily_claim_btn: Button = $DailyPanel/VBox/ClaimButton
+@onready var daily_double_btn: Button = $DailyPanel/VBox/DoubleClaimButton
 
 # 50-Level Selector Panel
 @onready var levels_panel: PanelContainer = $LevelsPanel
@@ -29,17 +40,21 @@ extends Control
 @onready var dev_status_label: Label = $DevPanel/VBox/StatusLabel
 
 func _ready() -> void:
+	SoundManager.stop_music()
 	AdManager.show_banner()
 	char_panel.visible = false
+	upgrades_panel.visible = false
+	daily_panel.visible = false
 	levels_panel.visible = false
 	settings_panel.visible = false
 	dev_password_panel.visible = false
 	dev_panel.visible = false
 	_refresh_stats()
 	_populate_characters()
+	_populate_upgrades()
 	_populate_levels()
 	_update_sound_button()
-	GameManager.coins_changed.connect(func(_c): _refresh_stats())
+	GameManager.coins_changed.connect(func(_c): _refresh_stats(); _populate_upgrades())
 	GameManager.character_selected.connect(func(_s): _refresh_stats(); _populate_characters())
 	GameManager.level_unlocked.connect(func(_m): _populate_levels())
 
@@ -53,6 +68,78 @@ func _refresh_stats() -> void:
 	char_button.text = "HERO: " + str(ch["name"]) + "  [CHANGE]"
 	char_button.modulate = ch["color"]
 	char_move_label.text = "Special Move: " + str(ch["move"])
+	if GameManager.can_claim_daily():
+		daily_button.text = "DAILY GIFT!"
+		daily_button.modulate = Color(0.3, 1.0, 0.55)
+	else:
+		daily_button.text = "DAILY (CLAIMED)"
+		daily_button.modulate = Color(0.75, 0.78, 0.85)
+
+func _populate_upgrades() -> void:
+	for child in upgrades_list.get_children():
+		child.queue_free()
+
+	var items := [
+		{"key": "magnet", "label": "Coin Magnet Duration", "val": str(GameManager.get_magnet_duration()) + "s"},
+		{"key": "multiplier", "label": "2X Score Duration", "val": str(GameManager.get_multiplier_duration()) + "s"},
+		{"key": "shield", "label": "Shield Safe Time", "val": str(GameManager.get_shield_invincibility()) + "s"}
+	]
+	for it in items:
+		var k: String = it["key"]
+		var lvl := GameManager.get_upgrade_level(k)
+		var btn := Button.new()
+		btn.custom_minimum_size = Vector2(0, 72)
+		btn.add_theme_font_size_override("font_size", 21)
+		if lvl >= GameManager.MAX_UPGRADE_LEVEL:
+			btn.text = it["label"] + " (MAX Lv.5 • " + it["val"] + ")"
+			btn.disabled = true
+		else:
+			var cost := GameManager.get_upgrade_cost(k)
+			btn.text = it["label"] + " Lv." + str(lvl) + " (" + it["val"] + ")\nUPGRADE - " + str(cost) + " Coins"
+			btn.disabled = (GameManager.coins < cost)
+		btn.pressed.connect(func():
+			if GameManager.upgrade_powerup(k):
+				SoundManager.play("coin")
+				_populate_upgrades()
+		)
+		upgrades_list.add_child(btn)
+
+func _on_upgrades_button_pressed() -> void:
+	SoundManager.play("click")
+	_populate_upgrades()
+	upgrades_panel.visible = true
+
+func _on_close_upgrades_button_pressed() -> void:
+	SoundManager.play("click")
+	upgrades_panel.visible = false
+
+func _on_daily_button_pressed() -> void:
+	SoundManager.play("click")
+	var can_claim := GameManager.can_claim_daily()
+	var amt := GameManager.get_daily_reward_amount()
+	daily_amount_label.text = ("TODAY'S GIFT: +" + str(amt) + " COINS") if can_claim else "COME BACK TOMORROW!"
+	daily_claim_btn.disabled = not can_claim
+	daily_double_btn.disabled = (not can_claim) or (not AdManager.is_rewarded_ready())
+	daily_panel.visible = true
+
+func _on_claim_daily_button_pressed() -> void:
+	SoundManager.play("coin")
+	GameManager.claim_daily(1)
+	daily_panel.visible = false
+	_refresh_stats()
+
+func _on_double_claim_button_pressed() -> void:
+	daily_double_btn.disabled = true
+	AdManager.show_rewarded("daily_2x", func():
+		SoundManager.play("coin")
+		GameManager.claim_daily(2)
+		daily_panel.visible = false
+		_refresh_stats()
+	)
+
+func _on_close_daily_button_pressed() -> void:
+	SoundManager.play("click")
+	daily_panel.visible = false
 
 func _update_sound_button() -> void:
 	sound_toggle_btn.text = "SOUND: " + ("ON" if GameManager.sound_enabled else "OFF")

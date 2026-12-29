@@ -92,10 +92,28 @@ theme_override_font_sizes/font_size = 28
 text = "PLAY LVL 1 (Sunny City)"
 
 [node name="LevelsButton" type="Button" parent="CenterBox/VBox"]
-custom_minimum_size = Vector2(0, 64)
+custom_minimum_size = Vector2(0, 62)
 layout_mode = 2
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 24
 text = "LEVELS (1 - 50)"
+
+[node name="RowActions" type="HBoxContainer" parent="CenterBox/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="UpgradesButton" type="Button" parent="CenterBox/VBox/RowActions"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+text = "UPGRADES"
+
+[node name="DailyButton" type="Button" parent="CenterBox/VBox/RowActions"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+text = "DAILY GIFT!"
 
 [node name="FreeCoinsButton" type="Button" parent="CenterBox/VBox"]
 custom_minimum_size = Vector2(0, 60)
@@ -387,12 +405,107 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "CLOSE"
 
+[node name="UpgradesPanel" type="PanelContainer" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -290.0
+offset_top = -280.0
+offset_right = 290.0
+offset_bottom = 280.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="UpgradesPanel"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="UpgradesPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.96, 0.83, 1)
+theme_override_font_sizes/font_size = 32
+text = "POWER-UP UPGRADES"
+horizontal_alignment = 1
+
+[node name="UpgradesList" type="VBoxContainer" parent="UpgradesPanel/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 14
+
+[node name="CloseUpgradesButton" type="Button" parent="UpgradesPanel/VBox"]
+custom_minimum_size = Vector2(0, 58)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "CLOSE"
+
+[node name="DailyPanel" type="PanelContainer" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260.0
+offset_top = -210.0
+offset_right = 260.0
+offset_bottom = 210.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="DailyPanel"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="Title" type="Label" parent="DailyPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 1, 0.55, 1)
+theme_override_font_sizes/font_size = 34
+text = "DAILY REWARD"
+horizontal_alignment = 1
+
+[node name="AmountLabel" type="Label" parent="DailyPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.84, 0.15, 1)
+theme_override_font_sizes/font_size = 26
+text = "TODAY'S GIFT: +50 COINS"
+horizontal_alignment = 1
+
+[node name="ClaimButton" type="Button" parent="DailyPanel/VBox"]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "CLAIM"
+
+[node name="DoubleClaimButton" type="Button" parent="DailyPanel/VBox"]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.84, 0.15, 1)
+theme_override_font_sizes/font_size = 24
+text = "2X CLAIM (WATCH AD)"
+
+[node name="CloseDailyButton" type="Button" parent="DailyPanel/VBox"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "CLOSE"
+
 [connection signal="pressed" from="CenterBox/VBox/CharButton" to="." method="_on_char_button_pressed"]
 [connection signal="pressed" from="CenterBox/VBox/PlayButton" to="." method="_on_play_button_pressed"]
 [connection signal="pressed" from="CenterBox/VBox/LevelsButton" to="." method="_on_levels_button_pressed"]
+[connection signal="pressed" from="CenterBox/VBox/RowActions/UpgradesButton" to="." method="_on_upgrades_button_pressed"]
+[connection signal="pressed" from="CenterBox/VBox/RowActions/DailyButton" to="." method="_on_daily_button_pressed"]
 [connection signal="pressed" from="CenterBox/VBox/FreeCoinsButton" to="." method="_on_free_coins_button_pressed"]
 [connection signal="pressed" from="CenterBox/VBox/SettingsButton" to="." method="_on_settings_button_pressed"]
 [connection signal="pressed" from="CharPanel/VBox/CloseCharButton" to="." method="_on_close_char_button_pressed"]
+[connection signal="pressed" from="UpgradesPanel/VBox/CloseUpgradesButton" to="." method="_on_close_upgrades_button_pressed"]
+[connection signal="pressed" from="DailyPanel/VBox/ClaimButton" to="." method="_on_claim_daily_button_pressed"]
+[connection signal="pressed" from="DailyPanel/VBox/DoubleClaimButton" to="." method="_on_double_claim_button_pressed"]
+[connection signal="pressed" from="DailyPanel/VBox/CloseDailyButton" to="." method="_on_close_daily_button_pressed"]
 [connection signal="pressed" from="LevelsPanel/VBox/CloseLevelsButton" to="." method="_on_close_levels_button_pressed"]
 [connection signal="pressed" from="SettingsPanel/VBox/SoundToggleButton" to="." method="_on_sound_toggle_button_pressed"]
 [connection signal="pressed" from="SettingsPanel/VBox/DeveloperButton" to="." method="_on_developer_button_pressed"]
