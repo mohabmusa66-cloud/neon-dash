@@ -18,7 +18,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.05, 0.05, 0.11, 1)
+color = Color(0.06, 0.08, 0.16, 1)
 
 [node name="TopBar" type="HBoxContainer" parent="."]
 layout_mode = 1
@@ -47,54 +47,67 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="VBox" type="VBoxContainer" parent="CenterBox"]
-custom_minimum_size = Vector2(460, 0)
+custom_minimum_size = Vector2(520, 0)
 layout_mode = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 16
 
 [node name="TitleLabel" type="Label" parent="CenterBox/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 0.96, 0.83, 1)
-theme_override_font_sizes/font_size = 72
+theme_override_font_sizes/font_size = 68
 text = "NEON DASH"
 horizontal_alignment = 1
 
 [node name="SubtitleLabel" type="Label" parent="CenterBox/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.7, 0.78, 0.95, 1)
-theme_override_font_sizes/font_size = 22
-text = "3D RUNNER: SWIPE TO DODGE, JUMP & SLIDE"
+theme_override_colors/font_color = Color(0.75, 0.85, 1, 1)
+theme_override_font_sizes/font_size = 20
+text = "5 HEROES • 50 UNIQUE LEVELS • 5 WORLDS"
 horizontal_alignment = 1
 
 [node name="HighScoreLabel" type="Label" parent="CenterBox/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 0.9)
-theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(1, 1, 1, 0.92)
+theme_override_font_sizes/font_size = 26
 text = "BEST SCORE: 0"
 horizontal_alignment = 1
 
-[node name="PlayButton" type="Button" parent="CenterBox/VBox"]
-custom_minimum_size = Vector2(0, 88)
-layout_mode = 2
-theme_override_font_sizes/font_size = 36
-text = "PLAY"
-
-[node name="ShopButton" type="Button" parent="CenterBox/VBox"]
+[node name="CharButton" type="Button" parent="CenterBox/VBox"]
 custom_minimum_size = Vector2(0, 68)
 layout_mode = 2
-theme_override_font_sizes/font_size = 28
-text = "SKINS SHOP"
-
-[node name="FreeCoinsButton" type="Button" parent="CenterBox/VBox"]
-custom_minimum_size = Vector2(0, 64)
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.84, 0.15, 1)
 theme_override_font_sizes/font_size = 24
-text = "+50 COINS (WATCH AD)"
+text = "HERO: Leo (Skater) [CHANGE]"
 
-[node name="SettingsButton" type="Button" parent="CenterBox/VBox"]
+[node name="CharMoveLabel" type="Label" parent="CenterBox/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.86, 0.35, 1)
+theme_override_font_sizes/font_size = 19
+text = "Special Move: 360 Front-Flip Jump"
+horizontal_alignment = 1
+
+[node name="PlayButton" type="Button" parent="CenterBox/VBox"]
+custom_minimum_size = Vector2(0, 86)
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "PLAY LVL 1 (Sunny City)"
+
+[node name="LevelsButton" type="Button" parent="CenterBox/VBox"]
 custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 theme_override_font_sizes/font_size = 26
+text = "LEVELS (1 - 50)"
+
+[node name="FreeCoinsButton" type="Button" parent="CenterBox/VBox"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.84, 0.15, 1)
+theme_override_font_sizes/font_size = 22
+text = "+50 COINS (WATCH AD)"
+
+[node name="SettingsButton" type="Button" parent="CenterBox/VBox"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
 text = "SETTINGS"
 
 [node name="CopyrightLabel" type="Label" parent="."]
@@ -112,7 +125,7 @@ theme_override_font_sizes/font_size = 20
 text = "© 2026 create by mohab musa"
 horizontal_alignment = 1
 
-[node name="ShopPanel" type="PanelContainer" parent="."]
+[node name="CharPanel" type="PanelContainer" parent="."]
 visible = false
 layout_mode = 1
 anchors_preset = 8
@@ -120,32 +133,74 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -280.0
-offset_top = -340.0
-offset_right = 280.0
-offset_bottom = 340.0
+offset_left = -300.0
+offset_top = -360.0
+offset_right = 300.0
+offset_bottom = 360.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="VBox" type="VBoxContainer" parent="ShopPanel"]
+[node name="VBox" type="VBoxContainer" parent="CharPanel"]
 layout_mode = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 16
 
-[node name="ShopTitle" type="Label" parent="ShopPanel/VBox"]
+[node name="Title" type="Label" parent="CharPanel/VBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 36
-text = "SELECT SKIN"
+theme_override_font_sizes/font_size = 34
+text = "CHOOSE YOUR HERO (5)"
 horizontal_alignment = 1
 
-[node name="SkinList" type="VBoxContainer" parent="ShopPanel/VBox"]
+[node name="CharList" type="VBoxContainer" parent="CharPanel/VBox"]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 12
 
-[node name="CloseShopButton" type="Button" parent="ShopPanel/VBox"]
-custom_minimum_size = Vector2(0, 64)
+[node name="CloseCharButton" type="Button" parent="CharPanel/VBox"]
+custom_minimum_size = Vector2(0, 60)
 layout_mode = 2
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 24
+text = "CLOSE"
+
+[node name="LevelsPanel" type="PanelContainer" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -300.0
+offset_top = -400.0
+offset_right = 300.0
+offset_bottom = 400.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="LevelsPanel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="LevelsPanel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "SELECT LEVEL (1 - 50)"
+horizontal_alignment = 1
+
+[node name="Scroll" type="ScrollContainer" parent="LevelsPanel/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="LevelsGrid" type="GridContainer" parent="LevelsPanel/VBox/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
+columns = 5
+
+[node name="CloseLevelsButton" type="Button" parent="LevelsPanel/VBox"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
 text = "CLOSE"
 
 [node name="SettingsPanel" type="PanelContainer" parent="."]
@@ -332,11 +387,13 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "CLOSE"
 
+[connection signal="pressed" from="CenterBox/VBox/CharButton" to="." method="_on_char_button_pressed"]
 [connection signal="pressed" from="CenterBox/VBox/PlayButton" to="." method="_on_play_button_pressed"]
-[connection signal="pressed" from="CenterBox/VBox/ShopButton" to="." method="_on_shop_button_pressed"]
+[connection signal="pressed" from="CenterBox/VBox/LevelsButton" to="." method="_on_levels_button_pressed"]
 [connection signal="pressed" from="CenterBox/VBox/FreeCoinsButton" to="." method="_on_free_coins_button_pressed"]
 [connection signal="pressed" from="CenterBox/VBox/SettingsButton" to="." method="_on_settings_button_pressed"]
-[connection signal="pressed" from="ShopPanel/VBox/CloseShopButton" to="." method="_on_close_shop_button_pressed"]
+[connection signal="pressed" from="CharPanel/VBox/CloseCharButton" to="." method="_on_close_char_button_pressed"]
+[connection signal="pressed" from="LevelsPanel/VBox/CloseLevelsButton" to="." method="_on_close_levels_button_pressed"]
 [connection signal="pressed" from="SettingsPanel/VBox/SoundToggleButton" to="." method="_on_sound_toggle_button_pressed"]
 [connection signal="pressed" from="SettingsPanel/VBox/DeveloperButton" to="." method="_on_developer_button_pressed"]
 [connection signal="pressed" from="SettingsPanel/VBox/CloseSettingsButton" to="." method="_on_close_settings_button_pressed"]

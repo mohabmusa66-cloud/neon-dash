@@ -2,8 +2,17 @@ extends Control
 
 @onready var high_score_label: Label = $CenterBox/VBox/HighScoreLabel
 @onready var coins_label: Label = $TopBar/CoinsLabel
-@onready var shop_panel: PanelContainer = $ShopPanel
-@onready var skin_list: VBoxContainer = $ShopPanel/VBox/SkinList
+@onready var play_button: Button = $CenterBox/VBox/PlayButton
+@onready var char_button: Button = $CenterBox/VBox/CharButton
+@onready var char_move_label: Label = $CenterBox/VBox/CharMoveLabel
+
+# Character Picker Panel
+@onready var char_panel: PanelContainer = $CharPanel
+@onready var char_list: VBoxContainer = $CharPanel/VBox/CharList
+
+# 50-Level Selector Panel
+@onready var levels_panel: PanelContainer = $LevelsPanel
+@onready var levels_grid: GridContainer = $LevelsPanel/VBox/Scroll/LevelsGrid
 
 # Settings & Developer Panels
 @onready var settings_panel: PanelContainer = $SettingsPanel
@@ -21,62 +30,101 @@ extends Control
 
 func _ready() -> void:
 	AdManager.show_banner()
-	shop_panel.visible = false
+	char_panel.visible = false
+	levels_panel.visible = false
 	settings_panel.visible = false
 	dev_password_panel.visible = false
 	dev_panel.visible = false
 	_refresh_stats()
-	_populate_shop()
+	_populate_characters()
+	_populate_levels()
 	_update_sound_button()
-	GameManager.coins_changed.connect(func(_c): _refresh_stats(); _populate_shop())
-	GameManager.skin_selected.connect(func(_s): _populate_shop())
+	GameManager.coins_changed.connect(func(_c): _refresh_stats())
+	GameManager.character_selected.connect(func(_s): _refresh_stats(); _populate_characters())
+	GameManager.level_unlocked.connect(func(_m): _populate_levels())
 
 func _refresh_stats() -> void:
 	high_score_label.text = "BEST SCORE: " + str(GameManager.high_score)
 	coins_label.text = "COINS: " + str(GameManager.coins)
+	var lvl_cfg := GameManager.get_level_config(GameManager.current_level)
+	var biome: Dictionary = lvl_cfg["biome"]
+	play_button.text = "PLAY LVL " + str(GameManager.current_level) + " (" + str(biome["name"]) + ")"
+	var ch := GameManager.get_selected_character()
+	char_button.text = "HERO: " + str(ch["name"]) + "  [CHANGE]"
+	char_button.modulate = ch["color"]
+	char_move_label.text = "Special Move: " + str(ch["move"])
 
 func _update_sound_button() -> void:
 	sound_toggle_btn.text = "SOUND: " + ("ON" if GameManager.sound_enabled else "OFF")
 
-func _populate_shop() -> void:
-	for child in skin_list.get_children():
+func _populate_characters() -> void:
+	for child in char_list.get_children():
 		child.queue_free()
 
-	for skin_id in GameManager.SKINS.keys():
-		var info: Dictionary = GameManager.SKINS[skin_id]
+	for cid in GameManager.CHARACTERS.keys():
+		var info: Dictionary = GameManager.CHARACTERS[cid]
 		var btn := Button.new()
-		btn.custom_minimum_size = Vector2(0, 64)
-		btn.add_theme_font_size_override("font_size", 24)
-
-		var is_unlocked: bool = skin_id in GameManager.unlocked_skins
-		var is_selected: bool = (skin_id == GameManager.selected_skin)
-
-		if is_selected:
-			btn.text = info["name"] + "  [EQUIPPED]"
-			btn.disabled = true
-		elif is_unlocked:
-			btn.text = info["name"] + "  [SELECT]"
-		else:
-			btn.text = info["name"] + "  -  " + str(info["price"]) + " Coins"
-
+		btn.custom_minimum_size = Vector2(0, 74)
+		btn.add_theme_font_size_override("font_size", 22)
+		var is_sel: bool = (cid == GameManager.selected_character)
+		var prefix := "[SELECTED] " if is_sel else ""
+		btn.text = prefix + str(info["name"]) + "\n" + str(info["move"])
 		btn.modulate = info["color"]
+		btn.disabled = is_sel
 		btn.pressed.connect(func():
 			SoundManager.play("click")
-			GameManager.unlock_skin(skin_id)
+			GameManager.select_character(cid)
+			char_panel.visible = false
 		)
-		skin_list.add_child(btn)
+		char_list.add_child(btn)
+
+func _populate_levels() -> void:
+	for child in levels_grid.get_children():
+		child.queue_free()
+
+	for lvl in range(1, GameManager.MAX_LEVELS + 1):
+		var btn := Button.new()
+		btn.custom_minimum_size = Vector2(88, 64)
+		btn.add_theme_font_size_override("font_size", 22)
+		var unlocked: bool = (lvl <= GameManager.max_unlocked_level)
+		var cfg := GameManager.get_level_config(lvl)
+		var biome: Dictionary = cfg["biome"]
+		if unlocked:
+			btn.text = str(lvl)
+			btn.modulate = biome["curb"]
+			btn.pressed.connect(func():
+				SoundManager.play("click")
+				GameManager.current_level = lvl
+				GameManager.save_data()
+				levels_panel.visible = false
+				_refresh_stats()
+			)
+		else:
+			btn.text = "🔒" + str(lvl)
+			btn.disabled = true
+			btn.modulate = Color(0.5, 0.5, 0.6, 0.6)
+		levels_grid.add_child(btn)
 
 func _on_play_button_pressed() -> void:
 	SoundManager.play("click")
 	get_tree().change_scene_to_file("res://scenes/game.tscn")
 
-func _on_shop_button_pressed() -> void:
+func _on_char_button_pressed() -> void:
 	SoundManager.play("click")
-	shop_panel.visible = true
+	char_panel.visible = true
 
-func _on_close_shop_button_pressed() -> void:
+func _on_close_char_button_pressed() -> void:
 	SoundManager.play("click")
-	shop_panel.visible = false
+	char_panel.visible = false
+
+func _on_levels_button_pressed() -> void:
+	SoundManager.play("click")
+	_populate_levels()
+	levels_panel.visible = true
+
+func _on_close_levels_button_pressed() -> void:
+	SoundManager.play("click")
+	levels_panel.visible = false
 
 func _on_free_coins_button_pressed() -> void:
 	SoundManager.play("click")

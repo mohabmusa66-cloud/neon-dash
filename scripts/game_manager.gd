@@ -2,16 +2,18 @@ extends Node
 
 signal coins_changed(new_total: int)
 signal high_score_changed(new_high: int)
-signal skin_unlocked(skin_id: String)
-signal skin_selected(skin_id: String)
+signal character_selected(char_id: String)
+signal level_unlocked(max_lvl: int)
 
 const SAVE_PATH := "user://save_data.cfg"
+const MAX_LEVELS := 50
 
 var coins: int = 0
 var high_score: int = 0
 var total_runs: int = 0
-var selected_skin: String = "cyan"
-var unlocked_skins: Array[String] = ["cyan"]
+var selected_character: String = "leo"
+var current_level: int = 1
+var max_unlocked_level: int = 1
 var sound_enabled: bool = true
 
 # Developer & Ad Configuration (persisted locally)
@@ -22,17 +24,149 @@ var admob_interstitial_id: String = "ca-app-pub-3940256099942544/1033173712"
 var admob_rewarded_id: String = "ca-app-pub-3940256099942544/5224354917"
 var use_real_ads: bool = false
 
-# Skin catalog: id -> {name, color, price}
-const SKINS := {
-	"cyan": {"name": "Neon Cyan", "color": Color(0.0, 0.96, 0.83), "price": 0},
-	"magenta": {"name": "Cyber Pink", "color": Color(1.0, 0.2, 0.65), "price": 100},
-	"gold": {"name": "Solar Gold", "color": Color(1.0, 0.82, 0.15), "price": 250},
-	"violet": {"name": "Ultra Violet", "color": Color(0.65, 0.3, 1.0), "price": 500},
-	"emerald": {"name": "Matrix Green", "color": Color(0.2, 1.0, 0.45), "price": 800},
+# 5 Fun Cartoon Characters (all selectable from the start, each with unique moves!)
+const CHARACTERS := {
+	"leo": {
+		"name": "Leo (Skater)",
+		"move": "360 Front-Flip Jump",
+		"color": Color(0.0, 0.92, 0.85),
+		"accent": Color(1.0, 0.32, 0.22)
+	},
+	"nora": {
+		"name": "Nora (Ninja)",
+		"move": "Cyclone Lane Spin & Ninja Run",
+		"color": Color(1.0, 0.25, 0.65),
+		"accent": Color(0.2, 0.15, 0.35)
+	},
+	"robo": {
+		"name": "Robo-B (Bot)",
+		"move": "Jet-Hover Thruster Glide",
+		"color": Color(1.0, 0.8, 0.15),
+		"accent": Color(0.2, 0.65, 1.0)
+	},
+	"draco": {
+		"name": "Draco (Dino)",
+		"move": "Wing-Flap Glide & Tail Wag",
+		"color": Color(0.22, 0.88, 0.42),
+		"accent": Color(1.0, 0.55, 0.12)
+	},
+	"shadow": {
+		"name": "Shadow (Hero)",
+		"move": "Hero Cape Fly & Corkscrew Slide",
+		"color": Color(0.58, 0.25, 1.0),
+		"accent": Color(1.0, 0.85, 0.15)
+	}
 }
+
+# 5 Distinct Visual Biomes across the 50 Levels
+const BIOMES := [
+	{
+		"name": "Sunny City",
+		"sky_top": Color(0.16, 0.52, 0.94),
+		"sky_horizon": Color(0.62, 0.88, 0.98),
+		"fog": Color(0.62, 0.86, 0.98),
+		"ground": Color(0.24, 0.26, 0.32),
+		"sidewalk": Color(0.58, 0.62, 0.7),
+		"curb": Color(0.98, 0.78, 0.16),
+		"buildings": [Color(0.95, 0.45, 0.38), Color(0.32, 0.68, 0.92), Color(0.96, 0.78, 0.3), Color(0.42, 0.82, 0.62)]
+	},
+	{
+		"name": "Sunset Canyon",
+		"sky_top": Color(0.45, 0.18, 0.52),
+		"sky_horizon": Color(1.0, 0.55, 0.28),
+		"fog": Color(0.95, 0.58, 0.36),
+		"ground": Color(0.32, 0.22, 0.18),
+		"sidewalk": Color(0.76, 0.52, 0.35),
+		"curb": Color(1.0, 0.85, 0.3),
+		"buildings": [Color(0.88, 0.42, 0.24), Color(0.95, 0.64, 0.25), Color(0.65, 0.28, 0.38), Color(0.85, 0.55, 0.42)]
+	},
+	{
+		"name": "Cyber Neon Night",
+		"sky_top": Color(0.03, 0.04, 0.14),
+		"sky_horizon": Color(0.18, 0.08, 0.38),
+		"fog": Color(0.12, 0.08, 0.28),
+		"ground": Color(0.08, 0.09, 0.16),
+		"sidewalk": Color(0.15, 0.18, 0.3),
+		"curb": Color(0.0, 0.95, 0.9),
+		"buildings": [Color(0.12, 0.16, 0.36), Color(0.28, 0.1, 0.42), Color(0.08, 0.28, 0.45), Color(0.35, 0.12, 0.32)]
+	},
+	{
+		"name": "Candy Toyland",
+		"sky_top": Color(0.45, 0.78, 0.98),
+		"sky_horizon": Color(1.0, 0.78, 0.92),
+		"fog": Color(0.98, 0.82, 0.94),
+		"ground": Color(0.36, 0.28, 0.44),
+		"sidewalk": Color(0.98, 0.72, 0.85),
+		"curb": Color(0.4, 0.95, 0.82),
+		"buildings": [Color(1.0, 0.45, 0.68), Color(0.45, 0.92, 0.82), Color(1.0, 0.86, 0.35), Color(0.72, 0.55, 1.0)]
+	},
+	{
+		"name": "Space Galaxy",
+		"sky_top": Color(0.02, 0.01, 0.06),
+		"sky_horizon": Color(0.1, 0.22, 0.48),
+		"fog": Color(0.06, 0.12, 0.3),
+		"ground": Color(0.12, 0.14, 0.24),
+		"sidewalk": Color(0.22, 0.26, 0.44),
+		"curb": Color(1.0, 0.82, 0.15),
+		"buildings": [Color(0.32, 0.2, 0.65), Color(0.15, 0.45, 0.75), Color(0.55, 0.22, 0.62), Color(0.2, 0.65, 0.65)]
+	}
+]
 
 func _ready() -> void:
 	load_data()
+
+func get_level_config(lvl: int) -> Dictionary:
+	var clamped_lvl := clampi(lvl, 1, MAX_LEVELS)
+	var biome_idx := mini((clamped_lvl - 1) / 10, BIOMES.size() - 1)
+	var biome: Dictionary = BIOMES[biome_idx]
+
+	# Deterministic per-level variation so every level 1..50 feels distinct
+	var rng := RandomNumberGenerator.new()
+	rng.seed = clamped_lvl * 7919 + 1337
+
+	var base_spd := 20.0 + float(clamped_lvl - 1) * 0.42
+	var max_spd := base_spd + 10.0 + rng.randf_range(0.0, 4.0)
+	var target_score := 350 + (clamped_lvl - 1) * 95 + rng.randi_range(0, 60)
+	var moving_train_chance := clampf(0.1 + float(clamped_lvl) * 0.012, 0.1, 0.65)
+	var ramp_chance := rng.randf_range(0.3, 0.75)
+	var spawn_interval_min := clampf(0.85 - float(clamped_lvl) * 0.008, 0.42, 0.85)
+	var wave_style := clamped_lvl % 5
+
+	return {
+		"level": clamped_lvl,
+		"biome": biome,
+		"base_speed": base_spd,
+		"max_speed": max_spd,
+		"target_score": target_score,
+		"moving_train_chance": moving_train_chance,
+		"ramp_chance": ramp_chance,
+		"spawn_interval_min": spawn_interval_min,
+		"wave_style": wave_style,
+		"seed": rng.seed
+	}
+
+func complete_level(lvl: int) -> int:
+	var reward := 25 + lvl * 5
+	add_coins(reward)
+	if lvl >= max_unlocked_level and max_unlocked_level < MAX_LEVELS:
+		max_unlocked_level = lvl + 1
+		level_unlocked.emit(max_unlocked_level)
+	save_data()
+	return reward
+
+func select_character(char_id: String) -> void:
+	if CHARACTERS.has(char_id):
+		selected_character = char_id
+		character_selected.emit(char_id)
+		save_data()
+
+func get_selected_character() -> Dictionary:
+	if CHARACTERS.has(selected_character):
+		return CHARACTERS[selected_character]
+	return CHARACTERS["leo"]
+
+func get_selected_skin_color() -> Color:
+	return get_selected_character()["color"]
 
 func add_coins(amount: int) -> void:
 	if amount <= 0:
@@ -59,40 +193,14 @@ func update_high_score(score: int) -> bool:
 	save_data()
 	return is_new_record
 
-func unlock_skin(skin_id: String) -> bool:
-	if not SKINS.has(skin_id):
-		return false
-	if skin_id in unlocked_skins:
-		select_skin(skin_id)
-		return true
-	var price: int = SKINS[skin_id]["price"]
-	if spend_coins(price):
-		unlocked_skins.append(skin_id)
-		selected_skin = skin_id
-		skin_unlocked.emit(skin_id)
-		skin_selected.emit(skin_id)
-		save_data()
-		return true
-	return false
-
-func select_skin(skin_id: String) -> void:
-	if skin_id in unlocked_skins:
-		selected_skin = skin_id
-		skin_selected.emit(skin_id)
-		save_data()
-
-func get_selected_skin_color() -> Color:
-	if SKINS.has(selected_skin):
-		return SKINS[selected_skin]["color"]
-	return SKINS["cyan"]["color"]
-
 func save_data() -> void:
 	var config := ConfigFile.new()
 	config.set_value("player", "coins", coins)
 	config.set_value("player", "high_score", high_score)
 	config.set_value("player", "total_runs", total_runs)
-	config.set_value("player", "selected_skin", selected_skin)
-	config.set_value("player", "unlocked_skins", unlocked_skins)
+	config.set_value("player", "selected_character", selected_character)
+	config.set_value("player", "current_level", current_level)
+	config.set_value("player", "max_unlocked_level", max_unlocked_level)
 	config.set_value("settings", "sound_enabled", sound_enabled)
 	config.set_value("developer", "dev_password", dev_password)
 	config.set_value("developer", "ad_link", ad_link)
@@ -109,13 +217,11 @@ func load_data() -> void:
 	coins = config.get_value("player", "coins", 0)
 	high_score = config.get_value("player", "high_score", 0)
 	total_runs = config.get_value("player", "total_runs", 0)
-	selected_skin = config.get_value("player", "selected_skin", "cyan")
-	var saved_skins: Array = config.get_value("player", "unlocked_skins", ["cyan"])
-	unlocked_skins.clear()
-	for s in saved_skins:
-		unlocked_skins.append(str(s))
-	if not ("cyan" in unlocked_skins):
-		unlocked_skins.append("cyan")
+	selected_character = config.get_value("player", "selected_character", "leo")
+	if not CHARACTERS.has(selected_character):
+		selected_character = "leo"
+	current_level = clampi(config.get_value("player", "current_level", 1), 1, MAX_LEVELS)
+	max_unlocked_level = clampi(config.get_value("player", "max_unlocked_level", 1), 1, MAX_LEVELS)
 	sound_enabled = config.get_value("settings", "sound_enabled", true)
 	dev_password = config.get_value("developer", "dev_password", "mohab2026")
 	ad_link = config.get_value("developer", "ad_link", "")
