@@ -103,16 +103,23 @@ func _apply_biome_sky(biome: Dictionary) -> void:
 		env.fog_light_color = biome["fog"]
 
 func _build_environment_and_track(biome: Dictionary) -> void:
+	# Textured Ballast / Gravel Track Bed
 	var ground := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(11.5, 220.0)
 	ground.mesh = pm
 	ground.position = Vector3(0, 0, -80.0)
-	ground.material_override = CartoonStyle.make_mat(biome["ground"], 0.9, 0.0, 0.0, false)
+	var gmat := CartoonStyle.make_mat(biome["ground"].lightened(0.35), 0.9, 0.0, 0.0, false)
+	gmat.albedo_texture = ProceduralTextures.get_ballast_tex()
+	gmat.uv1_scale = Vector3(4.0, 75.0, 1.0)
+	ground.material_override = gmat
 	add_child(ground)
 
-	var sidewalk_mat := CartoonStyle.make_mat(biome["sidewalk"], 0.85, 0.0, 0.0, false)
-	var curb_mat := CartoonStyle.make_mat(biome["curb"], 0.45, 0.0, 0.15, false)
+	# Textured Sidewalk Tiles + Safety Curbs
+	var sidewalk_mat := CartoonStyle.make_mat(biome["sidewalk"], 0.8, 0.0, 0.0, false)
+	sidewalk_mat.albedo_texture = ProceduralTextures.get_sidewalk_tex()
+	sidewalk_mat.uv1_scale = Vector3(4.0, 60.0, 1.0)
+	var curb_mat := CartoonStyle.make_mat(biome["curb"], 0.45, 0.0, 0.1, false)
 	for side in [-1.0, 1.0]:
 		var sw := MeshInstance3D.new()
 		var sw_mesh := BoxMesh.new()
@@ -130,7 +137,7 @@ func _build_environment_and_track(biome: Dictionary) -> void:
 		curb.position = Vector3(side * 5.65, 0.2, -80.0)
 		add_child(curb)
 
-	var rail_mat := CartoonStyle.make_mat(Color(0.75, 0.85, 0.95), 0.25, 0.7, 0.0, false)
+	var rail_mat := CartoonStyle.make_mat(Color(0.8, 0.86, 0.94), 0.22, 0.75, 0.0, false)
 	for lx in LANES_X:
 		for offset_x in [-0.85, 0.85]:
 			var rail := MeshInstance3D.new()
@@ -141,7 +148,7 @@ func _build_environment_and_track(biome: Dictionary) -> void:
 			rail.position = Vector3(lx + offset_x, 0.04, -80.0)
 			add_child(rail)
 
-	var tie_mat := CartoonStyle.make_mat(Color(0.36, 0.26, 0.2), 0.85, 0.0, 0.0, false)
+	var tie_mat := CartoonStyle.make_mat(Color(0.42, 0.28, 0.18), 0.85, 0.0, 0.0, false)
 	for i in range(44):
 		var tie := MeshInstance3D.new()
 		var bm := BoxMesh.new()
@@ -161,10 +168,13 @@ func _spawn_scenery_block(x_pos: float, z_pos: float, idx: int, b_cols: Array, a
 	var root := Node3D.new()
 	root.position = Vector3(x_pos, 0, z_pos)
 
-	var h := _level_rng.randf_range(8.5, 23.0)
+	var h := _level_rng.randf_range(9.0, 22.0)
 	var b_col: Color = b_cols[(idx + level_cfg["level"]) % b_cols.size()]
-	var b_mat := CartoonStyle.make_mat(b_col, 0.55, 0.0, 0.0, true)
-	var win_mat := CartoonStyle.make_mat(Color(0.88, 0.96, 1.0), 0.2, 0.1, 0.35, false)
+	var b_mat := CartoonStyle.make_mat(Color.WHITE, 0.65, 0.0, 0.0, true)
+	b_mat.albedo_texture = ProceduralTextures.get_brick_tex(b_col, "brick_" + str((idx + level_cfg["level"]) % b_cols.size()))
+	b_mat.uv1_scale = Vector3(2.0, h * 0.25, 1.0)
+	var win_mat := CartoonStyle.make_mat(Color(0.75, 0.92, 1.0), 0.15, 0.2, 0.28, false)
+	var roof_mat := CartoonStyle.make_mat(b_col.darkened(0.25), 0.5, 0.0, 0.0, true)
 
 	var b := MeshInstance3D.new()
 	var bm := BoxMesh.new()
@@ -175,6 +185,16 @@ func _spawn_scenery_block(x_pos: float, z_pos: float, idx: int, b_cols: Array, a
 	b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	root.add_child(b)
 
+	# Stepped Cartoon Rooftop Trim
+	var roof := MeshInstance3D.new()
+	var rbm := BoxMesh.new()
+	rbm.size = Vector3(5.9, 0.55, 6.5)
+	roof.mesh = rbm
+	roof.material_override = roof_mat
+	roof.position = Vector3(0, h * 0.5 + 0.25, 0)
+	b.add_child(roof)
+
+	# Windows + Colored Awning
 	for wy in range(2, int(h) - 1, 3):
 		var win := MeshInstance3D.new()
 		var wm := BoxMesh.new()
@@ -208,23 +228,44 @@ func _spawn_scenery_block(x_pos: float, z_pos: float, idx: int, b_cols: Array, a
 		root.add_child(leaves)
 
 	if x_pos < 0 and idx % 4 == 0:
-		# Overhead Subway Arch Gantry spanning across all 3 tracks
-		var arch_mat := CartoonStyle.make_mat(Color(0.22, 0.26, 0.36), 0.45, 0.4, 0.0, true)
+		# Subway Catenary Steel Arch Gantry + Overhead Wire
+		var arch_mat := CartoonStyle.make_mat(Color(0.28, 0.32, 0.4), 0.45, 0.4, 0.0, true)
 		var glow_mat := CartoonStyle.make_mat(accent_col, 0.2, 0.0, 1.1, false)
+		for px in [3.5, 14.9]:
+			var pole := MeshInstance3D.new()
+			var pbm := BoxMesh.new()
+			pbm.size = Vector3(0.32, 6.2, 0.32)
+			pole.mesh = pbm
+			pole.material_override = arch_mat
+			pole.position = Vector3(px, 3.1, 0)
+			root.add_child(pole)
 		var beam := MeshInstance3D.new()
 		var bbm := BoxMesh.new()
-		bbm.size = Vector3(12.2, 0.45, 0.55)
+		bbm.size = Vector3(11.8, 0.38, 0.42)
 		beam.mesh = bbm
 		beam.material_override = arch_mat
 		beam.position = Vector3(9.2, 6.2, 0)
 		root.add_child(beam)
 		var strip := MeshInstance3D.new()
 		var sbm := BoxMesh.new()
-		sbm.size = Vector3(11.4, 0.15, 0.6)
+		sbm.size = Vector3(11.0, 0.14, 0.46)
 		strip.mesh = sbm
 		strip.material_override = glow_mat
-		strip.position = Vector3(9.2, 5.95, 0)
+		strip.position = Vector3(9.2, 5.96, 0)
 		root.add_child(strip)
+
+	# Fluffy 3D Cartoon Cloud high in the sky every 5th block
+	if idx % 5 == 0:
+		var cloud_mat := CartoonStyle.make_mat(Color(1.0, 1.0, 1.0, 0.92), 0.9, 0.0, 0.15, false)
+		for cp in [Vector3(0, 0, 0), Vector3(1.4, -0.2, 0.3), Vector3(-1.3, -0.2, -0.2)]:
+			var cl := MeshInstance3D.new()
+			var cm := SphereMesh.new()
+			cm.radius = 1.6
+			cm.height = 2.4
+			cl.mesh = cm
+			cl.material_override = cloud_mat
+			cl.position = Vector3(-4.0 if x_pos < 0 else 4.0, 20.0, 0) + cp
+			root.add_child(cl)
 
 	scenery_container.add_child(root)
 

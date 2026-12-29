@@ -91,13 +91,15 @@ func _build_cartoon_character() -> void:
 	var eye_pupil := CartoonStyle.make_mat(Color(0.05, 0.06, 0.12), 0.1, 0.0, 0.0, false)
 	var dark_mat := CartoonStyle.make_mat(Color(0.12, 0.12, 0.18), 0.4, 0.1, 0.0, true)
 
-	# Torso
-	_torso = _make_capsule(0.34, 0.9, main_mat, Vector3(0, 1.25, 0))
+	# Torso + Hoodie Front Pocket
+	_torso = _make_capsule(0.34, 0.88, main_mat, Vector3(0, 1.24, 0))
 	_rig.add_child(_torso)
+	_rig.add_child(_make_box(Vector3(0.36, 0.24, 0.12), accent_mat, Vector3(0, 1.06, -0.28)))
 
-	# Head Group
+	# Head Group (Subway Surfers stylized larger cartoon head)
 	_head_group = Node3D.new()
-	_head_group.position = Vector3(0, 2.0, 0)
+	_head_group.position = Vector3(0, 2.02, 0)
+	_head_group.scale = Vector3(1.12, 1.12, 1.12)
 	_rig.add_child(_head_group)
 
 	if char_id == "robo":
@@ -246,8 +248,11 @@ func _build_limb(x: float, y: float, rad: float, len: float, sleeve_mat: Materia
 func _build_leg(x: float, y: float, leg_mat: Material, shoe_mat: Material) -> Node3D:
 	var pivot := Node3D.new()
 	pivot.position = Vector3(x, y, 0)
-	pivot.add_child(_make_capsule(0.135, 0.56, leg_mat, Vector3(0, -0.32, 0)))
-	pivot.add_child(_make_box(Vector3(0.25, 0.19, 0.44), shoe_mat, Vector3(0, -0.72, -0.07)))
+	pivot.add_child(_make_capsule(0.135, 0.54, leg_mat, Vector3(0, -0.32, 0)))
+	# Chunky Subway-style two-tone sneaker (white sole + colored upper)
+	var upper_mat := CartoonStyle.make_mat(_accent_color, 0.35, 0.0, 0.05, true)
+	pivot.add_child(_make_box(Vector3(0.28, 0.09, 0.48), shoe_mat, Vector3(0, -0.77, -0.08)))
+	pivot.add_child(_make_box(Vector3(0.26, 0.14, 0.42), upper_mat, Vector3(0, -0.66, -0.06)))
 	return pivot
 
 func _make_box(sz: Vector3, mat: Material, pos: Vector3) -> MeshInstance3D:
