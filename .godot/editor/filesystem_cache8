@@ -1,0 +1,17 @@
+fc8a56933c4b1c8d796fdb8f7a9f9475
+::res://::1798549248
+export_presets.cfg::TextFile::-1::1798549219::0::1::::<><>::
+icon.svg::CompressedTexture2D::340512469561144108::1798548969::1798549248::1::::<><>::
+README_ADMOB_PLAYSTORE.md::TextFile::-1::1798549017::0::1::::<><>::
+::res://build/::1798549287
+::res://scenes/::1798549010
+game.tscn::PackedScene::-1::1798549010::0::1::::<><>::res://scripts/game.gd<>res://scripts/player.gd
+main_menu.tscn::PackedScene::-1::1798549210::0::1::::<><>::res://scripts/main_menu.gd
+::res://scripts/::1798549181
+ad_manager.gd::GDScript::-1::1798549191::0::1::::<>Node<>::
+game.gd::GDScript::-1::1798549281::0::1::::<>Node2D<>::
+game_manager.gd::GDScript::-1::1798549186::0::1::::<>Node<>::
+main_menu.gd::GDScript::-1::1798549281::0::1::::<>Control<>::
+obstacle.gd::GDScript::-1::1798548995::0::1::::<>Area2D<>::
+player.gd::GDScript::-1::1798549189::0::1::::<>Area2D<>::
+sound_manager.gd::GDScript::-1::1798549181::0::1::::<>Node<>::

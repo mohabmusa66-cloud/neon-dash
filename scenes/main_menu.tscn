@@ -1,0 +1,346 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/main_menu.gd" id="1_menu"]
+
+[node name="MainMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_menu")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.05, 0.05, 0.11, 1)
+
+[node name="TopBar" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 32.0
+offset_top = 36.0
+offset_right = -32.0
+offset_bottom = 96.0
+grow_horizontal = 2
+
+[node name="CoinsLabel" type="Label" parent="TopBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.84, 0.15, 1)
+theme_override_font_sizes/font_size = 28
+text = "COINS: 0"
+horizontal_alignment = 2
+
+[node name="CenterBox" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="CenterBox"]
+custom_minimum_size = Vector2(460, 0)
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="TitleLabel" type="Label" parent="CenterBox/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.96, 0.83, 1)
+theme_override_font_sizes/font_size = 72
+text = "NEON DASH"
+horizontal_alignment = 1
+
+[node name="SubtitleLabel" type="Label" parent="CenterBox/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.78, 0.95, 1)
+theme_override_font_sizes/font_size = 22
+text = "SWIPE OR TAP TO DODGE & JUMP"
+horizontal_alignment = 1
+
+[node name="HighScoreLabel" type="Label" parent="CenterBox/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 0.9)
+theme_override_font_sizes/font_size = 28
+text = "BEST SCORE: 0"
+horizontal_alignment = 1
+
+[node name="PlayButton" type="Button" parent="CenterBox/VBox"]
+custom_minimum_size = Vector2(0, 88)
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "PLAY"
+
+[node name="ShopButton" type="Button" parent="CenterBox/VBox"]
+custom_minimum_size = Vector2(0, 68)
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "SKINS SHOP"
+
+[node name="FreeCoinsButton" type="Button" parent="CenterBox/VBox"]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.84, 0.15, 1)
+theme_override_font_sizes/font_size = 24
+text = "+50 COINS (WATCH AD)"
+
+[node name="SettingsButton" type="Button" parent="CenterBox/VBox"]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "SETTINGS"
+
+[node name="CopyrightLabel" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -54.0
+offset_bottom = -18.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.75, 0.82, 0.95, 0.75)
+theme_override_font_sizes/font_size = 20
+text = "© 2026 create by mohab musa"
+horizontal_alignment = 1
+
+[node name="ShopPanel" type="PanelContainer" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -280.0
+offset_top = -340.0
+offset_right = 280.0
+offset_bottom = 340.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="ShopPanel"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="ShopTitle" type="Label" parent="ShopPanel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "SELECT SKIN"
+horizontal_alignment = 1
+
+[node name="SkinList" type="VBoxContainer" parent="ShopPanel/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+
+[node name="CloseShopButton" type="Button" parent="ShopPanel/VBox"]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "CLOSE"
+
+[node name="SettingsPanel" type="PanelContainer" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260.0
+offset_top = -220.0
+offset_right = 260.0
+offset_bottom = 220.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="SettingsPanel"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="SettingsTitle" type="Label" parent="SettingsPanel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "SETTINGS"
+horizontal_alignment = 1
+
+[node name="SoundToggleButton" type="Button" parent="SettingsPanel/VBox"]
+custom_minimum_size = Vector2(0, 68)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "SOUND: ON"
+
+[node name="DeveloperButton" type="Button" parent="SettingsPanel/VBox"]
+custom_minimum_size = Vector2(0, 68)
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.96, 0.83, 1)
+theme_override_font_sizes/font_size = 26
+text = "DEVELOPER (AD LINK)"
+
+[node name="CloseSettingsButton" type="Button" parent="SettingsPanel/VBox"]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "CLOSE"
+
+[node name="DevPasswordPanel" type="PanelContainer" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260.0
+offset_top = -180.0
+offset_right = 260.0
+offset_bottom = 180.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="DevPasswordPanel"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="DevPasswordPanel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "DEVELOPER ACCESS"
+horizontal_alignment = 1
+
+[node name="PasswordInput" type="LineEdit" parent="DevPasswordPanel/VBox"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+placeholder_text = "Enter Password"
+secret = true
+
+[node name="ErrorLabel" type="Label" parent="DevPasswordPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.3, 0.4, 1)
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+
+[node name="UnlockButton" type="Button" parent="DevPasswordPanel/VBox"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "UNLOCK"
+
+[node name="CancelButton" type="Button" parent="DevPasswordPanel/VBox"]
+custom_minimum_size = Vector2(0, 54)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "CANCEL"
+
+[node name="DevPanel" type="PanelContainer" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -300.0
+offset_top = -360.0
+offset_right = 300.0
+offset_bottom = 360.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="DevPanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="DevPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.96, 0.83, 1)
+theme_override_font_sizes/font_size = 30
+text = "DEVELOPER AD CONFIG"
+horizontal_alignment = 1
+
+[node name="AdLinkLabel" type="Label" parent="DevPanel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Ad Link / URL:"
+
+[node name="AdLinkInput" type="LineEdit" parent="DevPanel/VBox"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+placeholder_text = "https://..."
+
+[node name="BannerLabel" type="Label" parent="DevPanel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "AdMob Banner ID:"
+
+[node name="BannerIdInput" type="LineEdit" parent="DevPanel/VBox"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+
+[node name="InterstitialLabel" type="Label" parent="DevPanel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "AdMob Interstitial ID:"
+
+[node name="InterstitialIdInput" type="LineEdit" parent="DevPanel/VBox"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+
+[node name="RewardedLabel" type="Label" parent="DevPanel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "AdMob Rewarded ID:"
+
+[node name="RewardedIdInput" type="LineEdit" parent="DevPanel/VBox"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+
+[node name="RealAdsCheck" type="CheckButton" parent="DevPanel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Use Real AdMob IDs"
+
+[node name="StatusLabel" type="Label" parent="DevPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.2, 1, 0.5, 1)
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+
+[node name="SaveDevButton" type="Button" parent="DevPanel/VBox"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "SAVE"
+
+[node name="CloseDevButton" type="Button" parent="DevPanel/VBox"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "CLOSE"
+
+[connection signal="pressed" from="CenterBox/VBox/PlayButton" to="." method="_on_play_button_pressed"]
+[connection signal="pressed" from="CenterBox/VBox/ShopButton" to="." method="_on_shop_button_pressed"]
+[connection signal="pressed" from="CenterBox/VBox/FreeCoinsButton" to="." method="_on_free_coins_button_pressed"]
+[connection signal="pressed" from="CenterBox/VBox/SettingsButton" to="." method="_on_settings_button_pressed"]
+[connection signal="pressed" from="ShopPanel/VBox/CloseShopButton" to="." method="_on_close_shop_button_pressed"]
+[connection signal="pressed" from="SettingsPanel/VBox/SoundToggleButton" to="." method="_on_sound_toggle_button_pressed"]
+[connection signal="pressed" from="SettingsPanel/VBox/DeveloperButton" to="." method="_on_developer_button_pressed"]
+[connection signal="pressed" from="SettingsPanel/VBox/CloseSettingsButton" to="." method="_on_close_settings_button_pressed"]
+[connection signal="pressed" from="DevPasswordPanel/VBox/UnlockButton" to="." method="_on_unlock_dev_button_pressed"]
+[connection signal="pressed" from="DevPasswordPanel/VBox/CancelButton" to="." method="_on_cancel_password_button_pressed"]
+[connection signal="pressed" from="DevPanel/VBox/SaveDevButton" to="." method="_on_save_dev_button_pressed"]
+[connection signal="pressed" from="DevPanel/VBox/CloseDevButton" to="." method="_on_close_dev_button_pressed"]
