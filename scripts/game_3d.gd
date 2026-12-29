@@ -102,6 +102,14 @@ func _apply_biome_sky(biome: Dictionary) -> void:
 	if env:
 		env.fog_light_color = biome["fog"]
 
+const TEX_BALLAST := preload("res://assets/textures/ballast.png")
+const TEX_SIDEWALK := preload("res://assets/textures/sidewalk.png")
+const TEX_BUILDINGS := [
+	preload("res://assets/textures/building_1.png"),
+	preload("res://assets/textures/building_2.png"),
+	preload("res://assets/textures/building_3.png")
+]
+
 func _build_environment_and_track(biome: Dictionary) -> void:
 	# Textured Ballast / Gravel Track Bed
 	var ground := MeshInstance3D.new()
@@ -109,17 +117,12 @@ func _build_environment_and_track(biome: Dictionary) -> void:
 	pm.size = Vector2(11.5, 220.0)
 	ground.mesh = pm
 	ground.position = Vector3(0, 0, -80.0)
-	var gmat := CartoonStyle.make_mat(biome["ground"].lightened(0.35), 0.9, 0.0, 0.0, false)
-	gmat.albedo_texture = ProceduralTextures.get_ballast_tex()
-	gmat.uv1_scale = Vector3(4.0, 75.0, 1.0)
-	ground.material_override = gmat
+	ground.material_override = CartoonStyle.make_mat(biome["ground"].lightened(0.45), 0.9, 0.0, 0.0, false, TEX_BALLAST, Vector2(3.0, 55.0))
 	add_child(ground)
 
 	# Textured Sidewalk Tiles + Safety Curbs
-	var sidewalk_mat := CartoonStyle.make_mat(biome["sidewalk"], 0.8, 0.0, 0.0, false)
-	sidewalk_mat.albedo_texture = ProceduralTextures.get_sidewalk_tex()
-	sidewalk_mat.uv1_scale = Vector3(4.0, 60.0, 1.0)
-	var curb_mat := CartoonStyle.make_mat(biome["curb"], 0.45, 0.0, 0.1, false)
+	var sidewalk_mat := CartoonStyle.make_mat(biome["sidewalk"], 0.9, 0.0, 0.0, false, TEX_SIDEWALK, Vector2(3.0, 48.0))
+	var curb_mat := CartoonStyle.make_mat(biome["curb"], 0.9, 0.0, 0.05)
 	for side in [-1.0, 1.0]:
 		var sw := MeshInstance3D.new()
 		var sw_mesh := BoxMesh.new()
@@ -137,7 +140,7 @@ func _build_environment_and_track(biome: Dictionary) -> void:
 		curb.position = Vector3(side * 5.65, 0.2, -80.0)
 		add_child(curb)
 
-	var rail_mat := CartoonStyle.make_mat(Color(0.8, 0.86, 0.94), 0.22, 0.75, 0.0, false)
+	var rail_mat := CartoonStyle.make_mat(Color(0.82, 0.88, 0.95))
 	for lx in LANES_X:
 		for offset_x in [-0.85, 0.85]:
 			var rail := MeshInstance3D.new()
@@ -148,7 +151,7 @@ func _build_environment_and_track(biome: Dictionary) -> void:
 			rail.position = Vector3(lx + offset_x, 0.04, -80.0)
 			add_child(rail)
 
-	var tie_mat := CartoonStyle.make_mat(Color(0.42, 0.28, 0.18), 0.85, 0.0, 0.0, false)
+	var tie_mat := CartoonStyle.make_mat(Color(0.42, 0.28, 0.18))
 	for i in range(44):
 		var tie := MeshInstance3D.new()
 		var bm := BoxMesh.new()
@@ -170,11 +173,9 @@ func _spawn_scenery_block(x_pos: float, z_pos: float, idx: int, b_cols: Array, a
 
 	var h := _level_rng.randf_range(9.0, 22.0)
 	var b_col: Color = b_cols[(idx + level_cfg["level"]) % b_cols.size()]
-	var b_mat := CartoonStyle.make_mat(Color.WHITE, 0.65, 0.0, 0.0, true)
-	b_mat.albedo_texture = ProceduralTextures.get_brick_tex(b_col, "brick_" + str((idx + level_cfg["level"]) % b_cols.size()))
-	b_mat.uv1_scale = Vector3(2.0, h * 0.25, 1.0)
-	var win_mat := CartoonStyle.make_mat(Color(0.75, 0.92, 1.0), 0.15, 0.2, 0.28, false)
-	var roof_mat := CartoonStyle.make_mat(b_col.darkened(0.25), 0.5, 0.0, 0.0, true)
+	var b_tex: Texture2D = TEX_BUILDINGS[(idx + level_cfg["level"]) % TEX_BUILDINGS.size()]
+	var b_mat := CartoonStyle.make_mat(Color.WHITE.lerp(b_col, 0.35), 0.9, 0.0, 0.0, false, b_tex, Vector2(1.5, h * 0.18))
+	var roof_mat := CartoonStyle.make_mat(b_col.darkened(0.25))
 
 	var b := MeshInstance3D.new()
 	var bm := BoxMesh.new()
@@ -185,7 +186,6 @@ func _spawn_scenery_block(x_pos: float, z_pos: float, idx: int, b_cols: Array, a
 	b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	root.add_child(b)
 
-	# Stepped Cartoon Rooftop Trim
 	var roof := MeshInstance3D.new()
 	var rbm := BoxMesh.new()
 	rbm.size = Vector3(5.9, 0.55, 6.5)
@@ -193,16 +193,6 @@ func _spawn_scenery_block(x_pos: float, z_pos: float, idx: int, b_cols: Array, a
 	roof.material_override = roof_mat
 	roof.position = Vector3(0, h * 0.5 + 0.25, 0)
 	b.add_child(roof)
-
-	# Windows + Colored Awning
-	for wy in range(2, int(h) - 1, 3):
-		var win := MeshInstance3D.new()
-		var wm := BoxMesh.new()
-		wm.size = Vector3(0.15, 1.2, 4.2)
-		win.mesh = wm
-		win.material_override = win_mat
-		win.position = Vector3(2.82 if x_pos < 0 else -2.82, float(wy) - h * 0.5, 0)
-		b.add_child(win)
 
 	if idx % 2 == 0:
 		var trunk := MeshInstance3D.new()

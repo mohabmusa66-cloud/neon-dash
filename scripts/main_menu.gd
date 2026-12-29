@@ -38,7 +38,9 @@ extends Control
 @onready var dev_status_label: Label = $DevPanel/VBox/StatusLabel
 
 var _preview_hero: Node3D = null
+var _sway_time: float = 0.0
 var _player_script := preload("res://scripts/player_3d.gd")
+var _track_item_script := preload("res://scripts/track_item_3d.gd")
 
 func _ready() -> void:
 	SoundManager.stop_music()
@@ -53,6 +55,7 @@ func _ready() -> void:
 	dev_password_panel.visible = false
 	dev_panel.visible = false
 
+	_build_menu_subway_station()
 	_spawn_3d_hero_preview()
 	_refresh_stats()
 	_populate_characters()
@@ -64,6 +67,57 @@ func _ready() -> void:
 	GameManager.coins_changed.connect(func(_c): _refresh_stats(); _populate_upgrades(); _populate_missions())
 	GameManager.character_selected.connect(func(_s): _refresh_stats(); _populate_characters(); _spawn_3d_hero_preview())
 	GameManager.level_unlocked.connect(func(_m): _populate_levels())
+
+func _build_menu_subway_station() -> void:
+	var vp := $HeroViewportContainer/HeroViewport
+	# Textured Subway Track Bed
+	var track := MeshInstance3D.new()
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(12.0, 90.0)
+	track.mesh = pm
+	track.position = Vector3(0, 0, -35.0)
+	track.material_override = CartoonStyle.make_mat(Color(0.55, 0.55, 0.58), 0.9, 0.0, 0.0, false, preload("res://assets/textures/ballast.png"), Vector2(3.0, 22.0))
+	vp.add_child(track)
+
+	# Sidewalks & Buildings
+	var sw_mat := CartoonStyle.make_mat(Color(0.85, 0.88, 0.92), 0.9, 0.0, 0.0, false, preload("res://assets/textures/sidewalk.png"), Vector2(2.0, 20.0))
+	var b1_mat := CartoonStyle.make_mat(Color.WHITE, 0.9, 0.0, 0.0, false, preload("res://assets/textures/building_1.png"), Vector2(1.5, 2.5))
+	var b2_mat := CartoonStyle.make_mat(Color.WHITE, 0.9, 0.0, 0.0, false, preload("res://assets/textures/building_2.png"), Vector2(1.5, 2.5))
+	for side in [-1.0, 1.0]:
+		var sw := MeshInstance3D.new()
+		var swm := BoxMesh.new()
+		swm.size = Vector3(10.0, 0.35, 90.0)
+		sw.mesh = swm
+		sw.material_override = sw_mat
+		sw.position = Vector3(side * 10.5, 0.16, -35.0)
+		vp.add_child(sw)
+		for z in [-8.0, -18.0, -28.0, -38.0]:
+			var b := MeshInstance3D.new()
+			var bm := BoxMesh.new()
+			bm.size = Vector3(5.5, 16.0, 7.5)
+			b.mesh = bm
+			b.material_override = b1_mat if side < 0 else b2_mat
+			b.position = Vector3(side * 9.5, 8.0, z)
+			vp.add_child(b)
+
+	# Metallic Rails
+	var rail_mat := CartoonStyle.make_mat(Color(0.82, 0.88, 0.95))
+	for lx in [-3.0, 0.0, 3.0]:
+		for ox in [-0.85, 0.85]:
+			var r := MeshInstance3D.new()
+			var rbm := BoxMesh.new()
+			rbm.size = Vector3(0.1, 0.08, 90.0)
+			r.mesh = rbm
+			r.material_override = rail_mat
+			r.position = Vector3(lx + ox, 0.04, -35.0)
+			vp.add_child(r)
+
+	# Parked Subway Trains behind the Hero!
+	for t_info in [{"lane": 0, "x": -3.0, "z": -10.5}, {"lane": 2, "x": 3.0, "z": -14.0}]:
+		var tr := Node3D.new()
+		tr.set_script(_track_item_script)
+		vp.add_child(tr)
+		tr.call("setup", 0, t_info["lane"], Vector3(t_info["x"], 0, t_info["z"]))
 
 func _apply_pro_ui_styles() -> void:
 	for p in [char_panel, upgrades_panel, daily_panel, missions_panel, levels_panel, settings_panel, dev_password_panel, dev_panel]:
@@ -85,13 +139,14 @@ func _spawn_3d_hero_preview() -> void:
 	hero_stage.add_child(_preview_hero)
 	_preview_hero.set_process_unhandled_input(false)
 	_preview_hero.position = Vector3(0, 0, 0)
-	_preview_hero.rotation.y = deg_to_rad(25.0)
+	_preview_hero.rotation.y = PI # Face toward the camera (+Z)!
 
 func _process(delta: float) -> void:
+	_sway_time += delta
 	if _preview_hero and is_instance_valid(_preview_hero):
 		_preview_hero.position.x = 0.0
-		_preview_hero.update_player(delta, 0.75, 0.0)
-		_preview_hero.rotation.y += delta * 0.45
+		_preview_hero.update_player(delta, 0.65, 0.0)
+		_preview_hero.rotation.y = PI + sin(_sway_time * 1.2) * 0.42
 
 func _refresh_stats() -> void:
 	high_score_label.text = "BEST SCORE: " + str(GameManager.high_score)

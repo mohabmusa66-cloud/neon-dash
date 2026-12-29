@@ -161,12 +161,12 @@ func get_level_config(lvl: int) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = clamped_lvl * 7919 + 1337
 
-	var base_spd := 20.0 + float(clamped_lvl - 1) * 0.42
-	var max_spd := base_spd + 10.0 + rng.randf_range(0.0, 4.0)
-	var target_score := 350 + (clamped_lvl - 1) * 95 + rng.randi_range(0, 60)
-	var moving_train_chance := clampf(0.1 + float(clamped_lvl) * 0.012, 0.1, 0.65)
-	var ramp_chance := rng.randf_range(0.3, 0.75)
-	var spawn_interval_min := clampf(0.85 - float(clamped_lvl) * 0.008, 0.42, 0.85)
+	var base_spd := 31.0 + float(clamped_lvl - 1) * 0.45
+	var max_spd := base_spd + 16.0 + rng.randf_range(0.0, 4.0)
+	var target_score := 500 + (clamped_lvl - 1) * 120 + rng.randi_range(0, 80)
+	var moving_train_chance := clampf(0.15 + float(clamped_lvl) * 0.012, 0.15, 0.65)
+	var ramp_chance := rng.randf_range(0.35, 0.75)
+	var spawn_interval_min := clampf(0.75 - float(clamped_lvl) * 0.007, 0.38, 0.75)
 	var wave_style := clamped_lvl % 5
 
 	return {
