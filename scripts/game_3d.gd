@@ -2,7 +2,7 @@ extends Node3D
 
 const LANES_X := [-3.0, 0.0, 3.0]
 const BASE_SPEED := 22.0
-const MAX_SPEED := 46.0
+const MAX_SPEED := 48.0
 const SPEED_ACCEL := 0.45
 
 @onready var camera: Camera3D = $Camera3D
@@ -10,6 +10,7 @@ const SPEED_ACCEL := 0.45
 @onready var track_items: Node3D = $TrackItems
 @onready var scenery_container: Node3D = $Scenery
 @onready var ties_container: Node3D = $TrackTies
+@onready var wind_container: Node3D = $WindStreaks
 
 @onready var score_label: Label = $UI/HUD/ScoreLabel
 @onready var coins_label: Label = $UI/HUD/CoinsLabel
@@ -32,87 +33,167 @@ var doubled_coins: bool = false
 var _spawn_timer: float = 0.5
 var _shake_amount: float = 0.0
 var _track_item_script := preload("res://scripts/track_item_3d.gd")
+var _dust_puffs: Array[Dictionary] = []
 
 func _ready() -> void:
 	AdManager.hide_banner()
 	game_over_panel.visible = false
 	pause_panel.visible = false
+	player.landed.connect(_on_player_landed)
 	_build_environment_and_track()
+	_build_wind_streaks()
 	_update_hud()
 
 func _build_environment_and_track() -> void:
-	# Ground plane
+	# Ballast / railway bed
 	var ground := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
-	pm.size = Vector2(24.0, 220.0)
+	pm.size = Vector2(11.5, 220.0)
 	ground.mesh = pm
 	ground.position = Vector3(0, 0, -80.0)
-	var gmat := StandardMaterial3D.new()
-	gmat.albedo_color = Color(0.06, 0.07, 0.12)
-	gmat.roughness = 0.85
-	ground.material_override = gmat
+	ground.material_override = CartoonStyle.make_mat(Color(0.24, 0.26, 0.32), 0.9, 0.0, 0.0, false)
 	add_child(ground)
 
-	# 3 Subway lane rails
-	var rail_mat := StandardMaterial3D.new()
-	rail_mat.albedo_color = Color(0.15, 0.85, 1.0)
-	rail_mat.emission_enabled = true
-	rail_mat.emission = Color(0.0, 0.55, 0.85)
+	# Sidewalks on left & right
+	var sidewalk_mat := CartoonStyle.make_mat(Color(0.55, 0.6, 0.68), 0.85, 0.0, 0.0, false)
+	var curb_mat := CartoonStyle.make_mat(Color(0.98, 0.78, 0.16), 0.5, 0.0, 0.0, false)
+	for side in [-1.0, 1.0]:
+		var sw := MeshInstance3D.new()
+		var sw_mesh := BoxMesh.new()
+		sw_mesh.size = Vector2(14.0, 220.0) if false else Vector3(14.0, 0.4, 220.0)
+		sw.mesh = sw_mesh
+		sw.material_override = sidewalk_mat
+		sw.position = Vector3(side * 12.6, 0.18, -80.0)
+		add_child(sw)
+
+		var curb := MeshInstance3D.new()
+		var curb_mesh := BoxMesh.new()
+		curb_mesh.size = Vector3(0.4, 0.44, 220.0)
+		curb.mesh = curb_mesh
+		curb.material_override = curb_mat
+		curb.position = Vector3(side * 5.65, 0.2, -80.0)
+		add_child(curb)
+
+	# 3 Metallic Subway Rails
+	var rail_mat := CartoonStyle.make_mat(Color(0.75, 0.82, 0.92), 0.25, 0.7, 0.0, false)
 	for lx in LANES_X:
 		for offset_x in [-0.85, 0.85]:
 			var rail := MeshInstance3D.new()
 			var bm := BoxMesh.new()
-			bm.size = Vector3(0.08, 0.06, 220.0)
+			bm.size = Vector3(0.1, 0.08, 220.0)
 			rail.mesh = bm
 			rail.material_override = rail_mat
-			rail.position = Vector3(lx + offset_x, 0.03, -80.0)
+			rail.position = Vector3(lx + offset_x, 0.04, -80.0)
 			add_child(rail)
 
-	# Scrolling railroad ties
-	var tie_mat := StandardMaterial3D.new()
-	tie_mat.albedo_color = Color(0.16, 0.18, 0.25)
+	# Scrolling wooden/concrete sleepers
+	var tie_mat := CartoonStyle.make_mat(Color(0.36, 0.26, 0.2), 0.85, 0.0, 0.0, false)
 	for i in range(44):
 		var tie := MeshInstance3D.new()
 		var bm := BoxMesh.new()
-		bm.size = Vector3(9.5, 0.04, 0.35)
+		bm.size = Vector3(9.6, 0.05, 0.38)
 		tie.mesh = bm
 		tie.material_override = tie_mat
-		tie.position = Vector3(0, 0.01, 10.0 - float(i) * 3.2)
+		tie.position = Vector3(0, 0.015, 10.0 - float(i) * 3.2)
 		ties_container.add_child(tie)
 
-	# Scrolling 3D City Buildings on left and right
-	for i in range(28):
-		var z_pos := 10.0 - float(i) * 8.5
-		_spawn_building(-10.5, z_pos)
-		_spawn_building(10.5, z_pos)
+	# Scrolling Cartoon City Buildings + Trees + Streetlamps
+	for i in range(26):
+		var z_pos := 10.0 - float(i) * 9.0
+		_spawn_scenery_block(-9.2, z_pos, i)
+		_spawn_scenery_block(9.2, z_pos, i)
 
-func _spawn_building(x_pos: float, z_pos: float) -> void:
-	var h := randf_range(8.0, 26.0)
+func _spawn_scenery_block(x_pos: float, z_pos: float, idx: int) -> void:
+	var root := Node3D.new()
+	root.position = Vector3(x_pos, 0, z_pos)
+
+	var b_cols := [
+		Color(0.95, 0.45, 0.38),
+		Color(0.32, 0.68, 0.92),
+		Color(0.96, 0.78, 0.3),
+		Color(0.42, 0.82, 0.62),
+		Color(0.75, 0.52, 0.92)
+	]
+	var h := randf_range(9.0, 22.0)
+	var b_col: Color = b_cols[randi() % b_cols.size()]
+	var b_mat := CartoonStyle.make_mat(b_col, 0.55, 0.0, 0.0, true)
+	var win_mat := CartoonStyle.make_mat(Color(0.85, 0.96, 1.0), 0.2, 0.1, 0.25, false)
+
 	var b := MeshInstance3D.new()
 	var bm := BoxMesh.new()
-	bm.size = Vector3(randf_range(4.0, 6.5), h, randf_range(5.0, 7.2))
+	bm.size = Vector3(5.6, h, 6.2)
 	b.mesh = bm
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.08, 0.09, 0.16)
-	mat.roughness = 0.6
-	b.material_override = mat
-	b.position = Vector3(x_pos + ( -1.5 if x_pos < 0 else 1.5), h * 0.5, z_pos)
+	b.material_override = b_mat
+	b.position = Vector3(-1.8 if x_pos < 0 else 1.8, h * 0.5 + 0.35, 0)
+	b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	root.add_child(b)
 
-	# Neon accent strip on building
-	var strip := MeshInstance3D.new()
-	var sbm := BoxMesh.new()
-	sbm.size = Vector3(0.25, h * 0.85, 0.25)
-	strip.mesh = sbm
-	var smat := StandardMaterial3D.new()
-	var col := Color(0.0, 0.9, 0.9) if randf() < 0.5 else Color(1.0, 0.2, 0.65)
-	smat.albedo_color = col
-	smat.emission_enabled = true
-	smat.emission = col
-	strip.material_override = smat
-	strip.position = Vector3(2.2 if x_pos < 0 else -2.2, 0, 2.5)
-	b.add_child(strip)
+	# Cartoon Windows on building front face
+	for wy in range(2, int(h) - 1, 3):
+		var win := MeshInstance3D.new()
+		var wm := BoxMesh.new()
+		wm.size = Vector3(0.15, 1.2, 4.2)
+		win.mesh = wm
+		win.material_override = win_mat
+		win.position = Vector3(2.82 if x_pos < 0 else -2.82, float(wy) - h * 0.5, 0)
+		b.add_child(win)
 
-	scenery_container.add_child(b)
+	# Cartoon Tree or Streetlamp along sidewalk
+	if idx % 2 == 0:
+		var trunk := MeshInstance3D.new()
+		var tm := CylinderMesh.new()
+		tm.top_radius = 0.2
+		tm.bottom_radius = 0.28
+		tm.height = 1.8
+		trunk.mesh = tm
+		trunk.material_override = CartoonStyle.make_mat(Color(0.5, 0.3, 0.18), 0.8, 0.0, 0.0, true)
+		trunk.position = Vector3(2.4 if x_pos < 0 else -2.4, 1.2, 0)
+		trunk.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		root.add_child(trunk)
+
+		var leaves := MeshInstance3D.new()
+		var lm := SphereMesh.new()
+		lm.radius = 1.15
+		lm.height = 2.1
+		leaves.mesh = lm
+		leaves.material_override = CartoonStyle.make_mat(Color(0.24, 0.78, 0.34), 0.6, 0.0, 0.0, true)
+		leaves.position = Vector3(2.4 if x_pos < 0 else -2.4, 2.7, 0)
+		leaves.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		root.add_child(leaves)
+
+	scenery_container.add_child(root)
+
+func _build_wind_streaks() -> void:
+	# 18 3D air-stream streaks blowing from -Z toward +Z (headwind direction)
+	var wind_mat := StandardMaterial3D.new()
+	wind_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	wind_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	wind_mat.albedo_color = Color(0.88, 0.96, 1.0, 0.38)
+
+	for i in range(18):
+		var streak := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(0.035, 0.035, randf_range(2.2, 4.5))
+		streak.mesh = bm
+		streak.material_override = wind_mat
+		streak.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		streak.position = Vector3(randf_range(-5.5, 5.5), randf_range(0.6, 4.8), randf_range(-55.0, 8.0))
+		wind_container.add_child(streak)
+
+func _on_player_landed() -> void:
+	# Spawn cartoon dust puffs on landing
+	var dust_mat := CartoonStyle.make_mat(Color(0.95, 0.95, 0.98, 0.75), 0.9, 0.0, 0.0, false)
+	dust_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	for i in range(5):
+		var puff := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radius = 0.22
+		sm.height = 0.44
+		puff.mesh = sm
+		puff.material_override = dust_mat
+		puff.position = player.position + Vector3(randf_range(-0.4, 0.4), 0.15, randf_range(-0.2, 0.3))
+		add_child(puff)
+		_dust_puffs.append({"node": puff, "vel": Vector3(randf_range(-2.0, 2.0), randf_range(0.8, 2.0), 3.0), "life": 0.35})
 
 func _process(delta: float) -> void:
 	if is_paused:
@@ -120,6 +201,19 @@ func _process(delta: float) -> void:
 
 	if _shake_amount > 0.0:
 		_shake_amount = maxf(0.0, _shake_amount - delta * 2.5)
+
+	# Update dust puffs
+	for i in range(_dust_puffs.size() - 1, -1, -1):
+		var d: Dictionary = _dust_puffs[i]
+		d["life"] -= delta
+		var n: MeshInstance3D = d["node"]
+		if d["life"] <= 0.0 or not is_instance_valid(n):
+			if is_instance_valid(n):
+				n.queue_free()
+			_dust_puffs.remove_at(i)
+		else:
+			n.position += d["vel"] * delta
+			n.scale *= (1.0 + delta * 2.5)
 
 	if not is_running:
 		_update_camera(delta)
@@ -129,7 +223,7 @@ func _process(delta: float) -> void:
 	var mult := 2.0 if player.multiplier_timer > 0.0 else 1.0
 	score += (current_speed * 0.9) * mult * delta
 
-	# Scroll ties & buildings
+	# Scroll ties, scenery, and wind streaks
 	for tie in ties_container.get_children():
 		tie.position.z += current_speed * delta
 		if tie.position.z > 14.0:
@@ -138,7 +232,14 @@ func _process(delta: float) -> void:
 	for b in scenery_container.get_children():
 		b.position.z += current_speed * delta
 		if b.position.z > 18.0:
-			b.position.z -= 28.0 * 8.5
+			b.position.z -= 26.0 * 9.0
+
+	for streak in wind_container.get_children():
+		streak.position.z += current_speed * 1.95 * delta
+		if streak.position.z > 12.0:
+			streak.position.z = randf_range(-65.0, -40.0)
+			streak.position.x = randf_range(-5.5, 5.5)
+			streak.position.y = randf_range(0.6, 4.8)
 
 	# Move track items & compute ground/train roof support under player
 	var support_y := 0.0
@@ -153,17 +254,14 @@ func _process(delta: float) -> void:
 		var item_speed: float = current_speed + float(item.extra_speed)
 		item.position.z += item_speed * delta
 
-		# Spin coins and power-ups
 		if item.is_pickup():
 			item.rotation.y += delta * 3.5
 
-		# Magnet attraction for coins
 		if item.kind == _track_item_script.Kind.COIN and player.magnet_timer > 0.0:
 			var dist: float = item.position.distance_to(player.position + Vector3(0, 1.0, 0))
 			if dist < 18.0:
 				item.position = item.position.lerp(player.position + Vector3(0, 1.0, 0), clampf(delta * 14.0, 0.0, 1.0))
 
-		# Check support Y (Train roof or Ramp)
 		if (item.kind == _track_item_script.Kind.TRAIN or item.kind == _track_item_script.Kind.RAMP_TRAIN) and absf(px - item.position.x) < item.half_width:
 			if item.has_ramp:
 				var ry: float = item.get_ramp_y_at(0.0)
@@ -173,18 +271,15 @@ func _process(delta: float) -> void:
 				if item.top_y > support_y:
 					support_y = item.top_y
 
-		# Collision check at Z = 0
 		if absf(px - item.position.x) < (item.half_width + 0.3) and absf(item.position.z) < (item.half_length + 0.35):
 			if item.is_pickup():
 				if absf((py + 1.0) - item.position.y) < 1.6:
 					_collect_pickup(item)
 			else:
-				# Obstacle vertical overlap check
 				var p_bottom := py
 				var p_top := py + p_height
 				var o_bottom: float = item.bottom_y
 				var o_top: float = item.top_y
-				# Allow running on top of trains or up ramps
 				var on_ramp: bool = item.has_ramp and item.get_ramp_y_at(0.0) > 0.05
 				if not on_ramp and p_top > o_bottom + 0.15 and p_bottom < o_top - 0.25:
 					_handle_obstacle_hit(item)
@@ -195,7 +290,6 @@ func _process(delta: float) -> void:
 	player.update_player(delta, current_speed / BASE_SPEED, support_y)
 	_update_camera(delta)
 
-	# Spawn new waves
 	_spawn_timer -= delta
 	if _spawn_timer <= 0.0:
 		_spawn_wave()
@@ -208,6 +302,8 @@ func _update_camera(delta: float) -> void:
 	var target_cam_y: float = 4.3 + player.position.y * 0.65
 	camera.position.x = lerpf(camera.position.x, target_cam_x, clampf(delta * 8.0, 0.0, 1.0))
 	camera.position.y = lerpf(camera.position.y, target_cam_y, clampf(delta * 8.0, 0.0, 1.0))
+	var target_fov := lerpf(62.0, 72.0, clampf((current_speed - BASE_SPEED) / (MAX_SPEED - BASE_SPEED), 0.0, 1.0))
+	camera.fov = lerpf(camera.fov, target_fov, clampf(delta * 5.0, 0.0, 1.0))
 	if _shake_amount > 0.0:
 		camera.position.x += randf_range(-_shake_amount, _shake_amount)
 		camera.position.y += randf_range(-_shake_amount, _shake_amount)
@@ -221,27 +317,20 @@ func _spawn_wave() -> void:
 	var pattern := randi() % 4
 	match pattern:
 		0:
-			# Train + Ramp in one lane, barrier in another, coins in free lane
 			var t_lane: int = lanes[0]
 			var is_ramp := randf() < 0.55
 			_create_item(_track_item_script.Kind.RAMP_TRAIN if is_ramp else _track_item_script.Kind.TRAIN, t_lane, Vector3(LANES_X[t_lane], 0, spawn_z))
 			if is_ramp:
 				for c in range(4):
-					_create_item(_track_item_script.Kind.COIN, t_lane, Vector3(LANES_X[t_lane], 3.3, spawn_z - 3.0 + c * 2.2))
+					_create_item(_track_item_script.Kind.COIN, t_lane, Vector3(LANES_X[t_lane], 3.35, spawn_z - 3.0 + c * 2.2))
 			var b_lane: int = lanes[1]
 			_create_item(_track_item_script.Kind.LOW_BARRIER, b_lane, Vector3(LANES_X[b_lane], 0, spawn_z))
-			var c_lane: int = lanes[2]
-			_spawn_coin_line(c_lane, spawn_z, 4)
+			_spawn_coin_line(lanes[2], spawn_z, 4)
 		1:
-			# High barrier (slide under) + Train + Coins
-			var h_lane: int = lanes[0]
-			_create_item(_track_item_script.Kind.HIGH_BARRIER, h_lane, Vector3(LANES_X[h_lane], 0, spawn_z))
-			var t_lane: int = lanes[1]
-			_create_item(_track_item_script.Kind.TRAIN, t_lane, Vector3(LANES_X[t_lane], 0, spawn_z))
-			var c_lane: int = lanes[2]
-			_spawn_coin_line(c_lane, spawn_z, 5)
+			_create_item(_track_item_script.Kind.HIGH_BARRIER, lanes[0], Vector3(LANES_X[lanes[0]], 0, spawn_z))
+			_create_item(_track_item_script.Kind.TRAIN, lanes[1], Vector3(LANES_X[lanes[1]], 0, spawn_z))
+			_spawn_coin_line(lanes[2], spawn_z, 5)
 		2:
-			# Two low barriers + one open lane with possible Power-up
 			_create_item(_track_item_script.Kind.LOW_BARRIER, lanes[0], Vector3(LANES_X[lanes[0]], 0, spawn_z))
 			_create_item(_track_item_script.Kind.HIGH_BARRIER, lanes[1], Vector3(LANES_X[lanes[1]], 0, spawn_z))
 			var p_lane: int = lanes[2]
@@ -251,7 +340,6 @@ func _spawn_wave() -> void:
 			else:
 				_spawn_coin_line(p_lane, spawn_z, 4)
 		3:
-			# Two trains side-by-side + one open lane
 			_create_item(_track_item_script.Kind.TRAIN, lanes[0], Vector3(LANES_X[lanes[0]], 0, spawn_z))
 			_create_item(_track_item_script.Kind.RAMP_TRAIN, lanes[1], Vector3(LANES_X[lanes[1]], 0, spawn_z))
 			_spawn_coin_line(lanes[2], spawn_z, 5)
