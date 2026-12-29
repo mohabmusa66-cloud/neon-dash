@@ -491,6 +491,7 @@ func jump() -> void:
 		velocity_y = JUMP_VELOCITY
 		_squash = Vector3(0.82, 1.25, 0.82)
 		is_grounded = false
+		GameManager.record_mission("jumps", 1)
 		SoundManager.play("jump")
 
 func slide() -> void:

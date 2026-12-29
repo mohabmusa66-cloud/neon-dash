@@ -57,6 +57,16 @@ var _dust_puffs: Array[Dictionary] = []
 func _ready() -> void:
 	AdManager.hide_banner()
 	SoundManager.start_music()
+	UIStyler.style_progress_bar(level_progress)
+	UIStyler.style_panel(pause_panel)
+	UIStyler.style_panel(level_complete_panel, Color(0.08, 0.14, 0.24, 0.96), Color(0.2, 1.0, 0.55, 0.9))
+	UIStyler.style_panel(game_over_panel, Color(0.14, 0.08, 0.16, 0.96), Color(1.0, 0.28, 0.42, 0.9))
+	UIStyler.style_button($UI/HUD/PauseButton, Color(0.15, 0.22, 0.38), 14)
+	UIStyler.style_button(revive_button, Color(0.0, 0.62, 0.55), 16)
+	UIStyler.style_button(double_coins_button, Color(0.72, 0.5, 0.08), 16)
+	UIStyler.style_button($UI/GameOverPanel/VBox/RestartButton, Color(0.18, 0.34, 0.68), 16)
+	UIStyler.style_button(next_level_button, Color(0.0, 0.65, 0.52), 16)
+	UIStyler.style_button(complete_double_button, Color(0.72, 0.5, 0.08), 16)
 	game_over_panel.visible = false
 	pause_panel.visible = false
 	level_complete_panel.visible = false
@@ -197,6 +207,25 @@ func _spawn_scenery_block(x_pos: float, z_pos: float, idx: int, b_cols: Array, a
 		leaves.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		root.add_child(leaves)
 
+	if x_pos < 0 and idx % 4 == 0:
+		# Overhead Subway Arch Gantry spanning across all 3 tracks
+		var arch_mat := CartoonStyle.make_mat(Color(0.22, 0.26, 0.36), 0.45, 0.4, 0.0, true)
+		var glow_mat := CartoonStyle.make_mat(accent_col, 0.2, 0.0, 1.1, false)
+		var beam := MeshInstance3D.new()
+		var bbm := BoxMesh.new()
+		bbm.size = Vector3(12.2, 0.45, 0.55)
+		beam.mesh = bbm
+		beam.material_override = arch_mat
+		beam.position = Vector3(9.2, 6.2, 0)
+		root.add_child(beam)
+		var strip := MeshInstance3D.new()
+		var sbm := BoxMesh.new()
+		sbm.size = Vector3(11.4, 0.15, 0.6)
+		strip.mesh = sbm
+		strip.material_override = glow_mat
+		strip.position = Vector3(9.2, 5.95, 0)
+		root.add_child(strip)
+
 	scenery_container.add_child(root)
 
 func _build_wind_streaks() -> void:
@@ -331,6 +360,7 @@ func _process(delta: float) -> void:
 			item.set_meta("near_checked", true)
 			if absf(px - item.position.x) < 3.6:
 				score += 15.0
+				GameManager.record_mission("nearmiss", 1)
 				SoundManager.play("near_miss")
 				_show_bonus("+15 NEAR MISS!")
 
@@ -351,6 +381,7 @@ func _process(delta: float) -> void:
 func _update_camera(delta: float) -> void:
 	var target_cam_x: float = player.position.x * 0.55
 	var target_cam_y: float = 4.3 + player.position.y * 0.65
+	var dx: float = target_cam_x - camera.position.x
 	camera.position.x = lerpf(camera.position.x, target_cam_x, clampf(delta * 8.0, 0.0, 1.0))
 	camera.position.y = lerpf(camera.position.y, target_cam_y, clampf(delta * 8.0, 0.0, 1.0))
 	var target_fov := lerpf(62.0, 72.0, clampf((current_speed - base_speed) / maxf(1.0, max_speed - base_speed), 0.0, 1.0))
@@ -359,6 +390,7 @@ func _update_camera(delta: float) -> void:
 		camera.position.x += randf_range(-_shake_amount, _shake_amount)
 		camera.position.y += randf_range(-_shake_amount, _shake_amount)
 	camera.look_at(Vector3(camera.position.x * 0.5, 1.4 + player.position.y * 0.5, -14.0))
+	camera.rotation.z = lerpf(camera.rotation.z, clampf(-dx * 0.045, -0.06, 0.06), clampf(delta * 10.0, 0.0, 1.0))
 
 func _spawn_wave() -> void:
 	var lanes := [0, 1, 2]
@@ -425,6 +457,19 @@ func _show_bonus(txt: String) -> void:
 	bonus_label.visible = true
 	_bonus_timer = 1.1
 
+func _spawn_sparkles(pos: Vector3, col: Color) -> void:
+	var mat := CartoonStyle.make_mat(col, 0.2, 0.0, 1.4, false)
+	for i in range(4):
+		var sp := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radius = 0.14
+		sm.height = 0.28
+		sp.mesh = sm
+		sp.material_override = mat
+		sp.position = pos
+		add_child(sp)
+		_dust_puffs.append({"node": sp, "vel": Vector3(randf_range(-3.0, 3.0), randf_range(1.5, 4.0), randf_range(-2.0, 2.0)), "life": 0.28})
+
 func _collect_pickup(item: Node3D) -> void:
 	item.collected = true
 	match item.kind:
@@ -432,18 +477,23 @@ func _collect_pickup(item: Node3D) -> void:
 			var amt := 2 if player.multiplier_timer > 0.0 else 1
 			run_coins += amt
 			GameManager.add_coins(amt)
+			GameManager.record_mission("coins", amt)
 			SoundManager.play("coin")
+			_spawn_sparkles(item.position, Color(1.0, 0.88, 0.15))
 		_track_item_script.Kind.MAGNET:
 			player.magnet_timer = GameManager.get_magnet_duration()
 			SoundManager.play("shield")
+			_spawn_sparkles(item.position, Color(1.0, 0.25, 0.5))
 			_show_bonus("MAGNET!")
 		_track_item_script.Kind.SHIELD:
 			player.has_shield = true
 			SoundManager.play("shield")
+			_spawn_sparkles(item.position, Color(0.2, 0.9, 1.0))
 			_show_bonus("SHIELD ON!")
 		_track_item_script.Kind.MULTIPLIER:
 			player.multiplier_timer = GameManager.get_multiplier_duration()
 			SoundManager.play("shield")
+			_spawn_sparkles(item.position, Color(0.7, 0.3, 1.0))
 			_show_bonus("2X SCORE!")
 	item.queue_free()
 	_update_hud()
@@ -455,6 +505,7 @@ func _handle_obstacle_hit(item: Node3D) -> void:
 		player.has_shield = false
 		player.activate_invincibility(GameManager.get_shield_invincibility())
 		_shake_amount = 0.35
+		Input.vibrate_handheld(45)
 		SoundManager.play("hit")
 		item.queue_free()
 		return
@@ -466,6 +517,7 @@ func _trigger_level_complete() -> void:
 	is_running = false
 	SoundManager.stop_music()
 	SoundManager.play("win")
+	Input.vibrate_handheld(60)
 	GameManager.update_high_score(int(score))
 	var lvl: int = level_cfg["level"]
 	level_reward = GameManager.complete_level(lvl)
@@ -482,6 +534,7 @@ func _trigger_game_over() -> void:
 		return
 	is_running = false
 	_shake_amount = 0.6
+	Input.vibrate_handheld(90)
 	SoundManager.stop_music()
 	SoundManager.play("hit")
 

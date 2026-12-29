@@ -26,6 +26,14 @@ const MAX_UPGRADE_LEVEL := 5
 var last_daily_day: int = -1
 var daily_streak: int = 0
 
+# Missions tracking
+var mission_coins: int = 0
+var mission_nearmiss: int = 0
+var mission_jumps: int = 0
+var mission_coins_claimed: bool = false
+var mission_nearmiss_claimed: bool = false
+var mission_jumps_claimed: bool = false
+
 # Developer & Ad Configuration (persisted locally)
 var dev_password: String = "mohab2026"
 var ad_link: String = ""
@@ -257,6 +265,32 @@ func claim_daily(mult: int = 1) -> int:
 	save_data()
 	return amt
 
+func record_mission(m_type: String, amt: int = 1) -> void:
+	match m_type:
+		"coins": mission_coins += amt
+		"nearmiss": mission_nearmiss += amt
+		"jumps": mission_jumps += amt
+
+func claim_mission(m_type: String) -> int:
+	var reward := 0
+	match m_type:
+		"coins":
+			if mission_coins >= 50 and not mission_coins_claimed:
+				mission_coins_claimed = true
+				reward = 100
+		"nearmiss":
+			if mission_nearmiss >= 10 and not mission_nearmiss_claimed:
+				mission_nearmiss_claimed = true
+				reward = 120
+		"jumps":
+			if mission_jumps >= 20 and not mission_jumps_claimed:
+				mission_jumps_claimed = true
+				reward = 80
+	if reward > 0:
+		add_coins(reward)
+		save_data()
+	return reward
+
 func save_data() -> void:
 	var config := ConfigFile.new()
 	config.set_value("player", "coins", coins)
@@ -270,6 +304,12 @@ func save_data() -> void:
 	config.set_value("player", "shield_level", shield_level)
 	config.set_value("player", "last_daily_day", last_daily_day)
 	config.set_value("player", "daily_streak", daily_streak)
+	config.set_value("missions", "coins", mission_coins)
+	config.set_value("missions", "nearmiss", mission_nearmiss)
+	config.set_value("missions", "jumps", mission_jumps)
+	config.set_value("missions", "coins_claimed", mission_coins_claimed)
+	config.set_value("missions", "nearmiss_claimed", mission_nearmiss_claimed)
+	config.set_value("missions", "jumps_claimed", mission_jumps_claimed)
 	config.set_value("settings", "sound_enabled", sound_enabled)
 	config.set_value("developer", "dev_password", dev_password)
 	config.set_value("developer", "ad_link", ad_link)
@@ -296,6 +336,12 @@ func load_data() -> void:
 	shield_level = clampi(config.get_value("player", "shield_level", 1), 1, MAX_UPGRADE_LEVEL)
 	last_daily_day = config.get_value("player", "last_daily_day", -1)
 	daily_streak = config.get_value("player", "daily_streak", 0)
+	mission_coins = config.get_value("missions", "coins", 0)
+	mission_nearmiss = config.get_value("missions", "nearmiss", 0)
+	mission_jumps = config.get_value("missions", "jumps", 0)
+	mission_coins_claimed = config.get_value("missions", "coins_claimed", false)
+	mission_nearmiss_claimed = config.get_value("missions", "nearmiss_claimed", false)
+	mission_jumps_claimed = config.get_value("missions", "jumps_claimed", false)
 	sound_enabled = config.get_value("settings", "sound_enabled", true)
 	dev_password = config.get_value("developer", "dev_password", "mohab2026")
 	ad_link = config.get_value("developer", "ad_link", "")
